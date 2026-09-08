@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Electrox - Catálogo</title>
+</head>
+<body>
+    <h1>Catálogo de canciones</h1>
+
+    {% if messages %}
+        <ul>
+        {% for message in messages %}
+            <li>{{ message }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Título</th>
+            <th>Artista</th>
+            <th>Álbum</th>
+            <th>Precio</th>
+            <th>Acción</th>
+        </tr>
+        {% for cancion in canciones %}
+        <tr>
+            <td>{{ cancion.titulo }}</td>
+            <td>{{ cancion.artista }}</td>
+            <td>{{ cancion.album }}</td>
+            <td>${{ cancion.precio }}</td>
+            <td>
+                <a href="{% url 'crear_pedido' cancion.id %}">Agregar al pedido</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No hay canciones disponibles todavía.</td></tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Electrox - Mi pedido</title>
+</head>
+<body>
+    <h1>Pedido #{{ pedido.id }}</h1>
+    <p>Estado: {{ pedido.estado }}</p>
+    <p>Total: ${{ pedido.total }}</p>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Canción</th>
+            <th>Artista</th>
+            <th>Precio unitario</th>
+        </tr>
+        {% for detalle in pedido.detalles.all %}
+        <tr>
+            <td>{{ detalle.cancion.titulo }}</td>
+            <td>{{ detalle.cancion.artista }}</td>
+            <td>${{ detalle.precio_unitario }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a href="{% url 'lista_canciones' %}">Volver al catálogo</a>
+</body>
+</html>
