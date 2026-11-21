@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% comment %}
+ Pantalla 2 - EXPLORAR MÚSICA (vista: catalogo.explorar)
+ Recomendaciones: géneros, más vendidas, mejor calificadas y novedades.
+{% endcomment %}
+
+{% block titulo %}Explorar música{% endblock %}
+
+{% block contenido %}
+<h1>Explorar música</h1>
+
+<section>
+    <h2>Géneros</h2>
+    <div class="chips">
+        {% for g in generos %}
+            {# Enlaza al catálogo filtrado: /catalogo/?genero=House #}
+            <a class="chip" href="{% url 'lista_canciones' %}?genero={{ g.genero|urlencode }}">{{ g.genero }} <span>{{ g.total }}</span></a>
+        {% empty %}
+            <p class="vacio">Aún no hay géneros.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section>
+    <div class="titulo-seccion"><h2>Más vendidas</h2><a href="{% url 'lista_canciones' %}?orden=vendidas">Ver ranking &rarr;</a></div>
+    <div class="grilla" data-lista>
+        {% for cancion in mas_vendidas %}
+            {% include 'tienda/_tarjeta_cancion.html' %}
+        {% empty %}
+            <p class="vacio">Todavía no hay ventas. ¡Sé el primero en comprar!</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section>
+    <div class="titulo-seccion"><h2>Mejor calificadas</h2><a href="{% url 'lista_canciones' %}?orden=calificadas">Ver todas &rarr;</a></div>
+    <div class="grilla" data-lista>
+        {% for cancion in mejor_calificadas %}
+            {% include 'tienda/_tarjeta_cancion.html' %}
+        {% empty %}
+            <p class="vacio">Aún no hay reseñas. Compra una canción y califícala.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section>
+    <div class="titulo-seccion"><h2>Novedades</h2><a href="{% url 'lista_canciones' %}?orden=nuevas">Ver más &rarr;</a></div>
+    <div class="grilla" data-lista>
+        {% for cancion in novedades %}
+            {% include 'tienda/_tarjeta_cancion.html' %}
+        {% empty %}
+            <p class="vacio">Pronto tendremos canciones disponibles.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

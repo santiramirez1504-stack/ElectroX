@@ -1,0 +1,117 @@
+{% comment %}
+=====================================================================
+ FACTURA / COMPROBANTE DE COMPRA (vista: pedidos.factura)
+=====================================================================
+ Página independiente (no extiende base.html) con fondo blanco, pensada
+ para IMPRIMIR. El botón llama a window.print(), que abre el diálogo de
+ impresión del navegador; ahí se puede elegir "Guardar como PDF".
+
+ @media print: reglas CSS que solo se aplican al imprimir (ocultan los
+ botones y ajustan márgenes).
+{% endcomment %}
+{% load static tienda_extras %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Factura {{ pedido.numero_factura }} | ElectroX</title>
+    <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #eef0f4; color: #1f2333; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        .hoja { max-width: 800px; margin: 24px auto; padding: 40px; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+        .cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid #8b5cf6; padding-bottom: 20px; }
+        .marca { display: flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 800; }
+        .marca b { color: #0891b2; }
+        .marca-datos { color: #5b6075; font-size: .85rem; margin-top: 6px; }
+        .numero { text-align: right; }
+        .numero h1 { margin: 0; font-size: 1.3rem; color: #6d28d9; }
+        .numero p { margin: 4px 0 0; color: #5b6075; font-size: .9rem; }
+        .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+        .datos h2 { font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; color: #8a8fa3; margin: 0 0 6px; }
+        .datos p { margin: 2px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; color: #5b6075; background: #f5f3ff; padding: 10px 12px; }
+        td { padding: 10px 12px; border-bottom: 1px solid #eceef3; }
+        .derecha { text-align: right; }
+        .totales { margin-left: auto; margin-top: 16px; width: 300px; max-width: 100%; }
+        .totales div { display: flex; justify-content: space-between; padding: 6px 12px; }
+        .totales .total { font-size: 1.2rem; font-weight: 800; border-top: 2px solid #1f2333; margin-top: 4px; padding-top: 10px; }
+        .descuento { color: #15803d; }
+        .pagado { display: inline-block; margin-top: 8px; padding: 4px 12px; border: 2px solid #15803d; color: #15803d; border-radius: 6px; font-weight: 800; letter-spacing: 2px; transform: rotate(-3deg); }
+        .pie { margin-top: 32px; color: #8a8fa3; font-size: .8rem; text-align: center; }
+        .acciones { max-width: 800px; margin: 16px auto 0; display: flex; gap: 8px; justify-content: flex-end; padding: 0 16px; }
+        .acciones a, .acciones button { padding: 10px 18px; border-radius: 8px; border: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+        .acciones button { background: #8b5cf6; color: #fff; }
+        .acciones a { background: #fff; color: #1f2333; border: 1px solid #d5d8e0; }
+        @media (max-width: 600px) { .hoja { padding: 20px; margin: 12px; } .datos { grid-template-columns: 1fr; } .numero { text-align: left; } }
+        /* Al imprimir: sin fondo gris, sin sombra y sin botones */
+        @media print {
+            body { background: #fff; }
+            .hoja { box-shadow: none; margin: 0; max-width: none; }
+            .acciones { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="acciones">
+        <a href="{% url 'ver_pedido' pedido.id %}">&larr; Volver al pedido</a>
+        <button type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+    <main class="hoja">
+        <header class="cabecera">
+            <div>
+                <div class="marca"><img src="{% static 'img/logo.svg' %}" alt="" width="40" height="40"> Electro<b>X</b></div>
+                <p class="marca-datos">Tienda virtual de música &middot; soporte@electrox.com<br>Proyecto formativo ADSO - SENA</p>
+            </div>
+            <div class="numero">
+                <h1>Comprobante de compra</h1>
+                <p><strong>{{ pedido.numero_factura }}</strong></p>
+                <p>Fecha: {{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</p>
+                <span class="pagado">PAGADO</span>
+            </div>
+        </header>
+
+        <section class="datos">
+            <div>
+                <h2>Cliente</h2>
+                <p><strong>{{ pedido.usuario.get_full_name|default:pedido.usuario.username }}</strong></p>
+                <p>Usuario: {{ pedido.usuario.username }}</p>
+                {% if pedido.usuario.email %}<p>{{ pedido.usuario.email }}</p>{% endif %}
+            </div>
+            <div>
+                <h2>Pedido</h2>
+                <p>Número de pedido: #{{ pedido.id }}</p>
+                <p>Método de pago: Pago simulado</p>
+                <p>Productos: {{ detalles|length }} canción(es) digital(es)</p>
+            </div>
+        </section>
+
+        <table>
+            <thead><tr><th>#</th><th>Canción</th><th>Artista</th><th class="derecha">Precio</th></tr></thead>
+            <tbody>
+                {% for detalle in detalles %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ detalle.cancion.titulo }}</td>
+                    <td>{{ detalle.cancion.artista }}</td>
+                    <td class="derecha">{{ detalle.precio_unitario|pesos }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="totales">
+            <div><span>Subtotal</span><span>{{ pedido.subtotal|pesos }}</span></div>
+            {% if pedido.descuento %}
+                <div class="descuento"><span>Descuento{% if pedido.cupon %} ({{ pedido.cupon.codigo }}){% endif %}</span><span>-{{ pedido.descuento|pesos }}</span></div>
+            {% endif %}
+            <div class="total"><span>Total pagado</span><span>{{ pedido.total|pesos }}</span></div>
+        </div>
+
+        <p class="pie">Precios en pesos colombianos (COP), IVA incluido. Este comprobante no tiene validez fiscal: ElectroX es un proyecto académico y el pago es simulado.</p>
+    </main>
+</body>
+</html>

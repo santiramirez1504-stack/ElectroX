@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% comment %}
+ AYUDA / PREGUNTAS FRECUENTES (vista: catalogo.ayuda)
+ <details> y <summary> crean secciones que se abren y cierran al hacer
+ clic, sin JavaScript (acordeón nativo del navegador).
+{% endcomment %}
+
+{% block titulo %}Ayuda{% endblock %}
+
+{% block contenido %}
+<h1>Centro de ayuda</h1>
+<p class="nota">Respuestas rápidas a las dudas más comunes sobre ElectroX.</p>
+
+<div class="faq">
+    <details open>
+        <summary>¿Cómo compro una canción?</summary>
+        <p>Busca la canción en el <a href="{% url 'lista_canciones' %}">catálogo</a>, presiona <strong>Agregar al carrito</strong> y, desde el carrito, presiona <strong>Pagar</strong>. Necesitas una cuenta; crearla es gratis.</p>
+    </details>
+    <details>
+        <summary>¿Puedo escuchar una canción antes de comprarla?</summary>
+        <p>Sí. Cada canción tiene un botón &#9654; que reproduce una muestra gratuita en el reproductor de la parte inferior.</p>
+    </details>
+    <details>
+        <summary>¿Dónde quedan las canciones que compré?</summary>
+        <p>En <a href="{% url 'biblioteca' %}">Mi biblioteca</a>. Desde allí puedes escucharlas, descargarlas y organizarlas en playlists.</p>
+    </details>
+    <details id="pagos">
+        <summary>¿Cómo uso un cupón de descuento?</summary>
+        <p>En el carrito, escribe el código en el campo <strong>Cupón de descuento</strong> y presiona <strong>Aplicar</strong>. El descuento se resta del subtotal. Cada cupón tiene una fecha de vencimiento y un límite de usos.</p>
+    </details>
+    <details>
+        <summary>¿Me dan comprobante de compra?</summary>
+        <p>Sí. En <a href="{% url 'mis_pedidos' %}">Mis pedidos</a> cada compra pagada tiene su <strong>factura</strong>, que puedes imprimir o guardar como PDF.</p>
+    </details>
+    <details>
+        <summary>¿El pago es real?</summary>
+        <p>No. ElectroX es un proyecto formativo del SENA y el pago es <strong>simulado</strong>: no se realiza ningún cobro.</p>
+    </details>
+    <details>
+        <summary>Olvidé mi contraseña</summary>
+        <p>En la página de inicio de sesión entra a <a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a> y te enviaremos un enlace a tu correo para crear una nueva.</p>
+    </details>
+</div>
+
+<section id="contacto" class="caja-formulario caja-ancha contacto">
+    <h2>Contacto</h2>
+    <p>¿No encontraste tu respuesta? Escríbenos a <a href="mailto:soporte@electrox.com">soporte@electrox.com</a>.</p>
+    <p class="nota">Horario de atención: lunes a viernes, 8:00 a.m. a 6:00 p.m.</p>
+</section>
+{% endblock %}

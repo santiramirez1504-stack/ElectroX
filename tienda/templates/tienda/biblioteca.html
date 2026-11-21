@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% comment %}
+ Pantalla 5 - MI BIBLIOTECA (vista: biblioteca.biblioteca)
+ Canciones que el usuario ya pagó. Por cada una:
+   - Botón ▶: canción COMPLETA (streaming protegido, solo dueños) o, si la
+     canción solo tiene muestra externa (canciones reales de iTunes), la
+     vista previa de 30 s.
+   - Botón de descarga (si hay archivo completo).
+   - Menú para agregarla a una de sus playlists.
+ "Reproducir todo" toca la biblioteca completa en orden (data-lista).
+{% endcomment %}
+
+{% block titulo %}Mi biblioteca{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <h1>Mi biblioteca</h1>
+    <div class="acciones-carrito">
+        {% if canciones %}<button type="button" class="boton" data-reproducir="lista-biblioteca">&#9654; Reproducir todo</button>{% endif %}
+        <a href="{% url 'mis_playlists' %}" class="boton boton-secundario">Mis playlists</a>
+    </div>
+</div>
+
+{% if canciones %}
+<p class="resultado">{{ canciones|length }} canción(es) en tu biblioteca</p>
+<div class="lista-pistas" id="lista-biblioteca" data-lista>
+    {% for cancion in canciones %}
+    <article class="pista">
+        <a href="{% url 'detalle_cancion' cancion.id %}" class="pista-portada" tabindex="-1" aria-hidden="true">{% include 'tienda/_portada.html' %}</a>
+        <div class="pista-info">
+            <a href="{% url 'detalle_cancion' cancion.id %}"><strong>{{ cancion.titulo }}</strong></a>
+            <span>{{ cancion.artista }} &middot; {{ cancion.album }} &middot; {{ cancion.duracion_texto }}</span>
+            {% if not cancion.archivo and cancion.url_muestra %}<span class="etiqueta-texto">Vista previa de 30 s</span>{% endif %}
+        </div>
+
+        <div class="pista-acciones">
+            {% if cancion.archivo %}
+                {% url 'escuchar_cancion' cancion.id as url_completa %}
+                {% include 'tienda/_boton_play.html' with audio=url_completa %}
+                <a href="{% url 'descargar_cancion' cancion.id %}" class="boton boton-secundario boton-chico">Descargar</a>
+            {% else %}
+                {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra %}
+            {% endif %}
+            {% if playlists %}
+            <form method="post" action="{% url 'agregar_a_playlist' %}" class="form-en-linea">
+                {% csrf_token %}
+                <input type="hidden" name="cancion_id" value="{{ cancion.id }}">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <label for="pl-{{ cancion.id }}" class="solo-lector">Playlist</label>
+                <select name="playlist_id" id="pl-{{ cancion.id }}" class="select-chico">
+                    {% for playlist in playlists %}<option value="{{ playlist.id }}">{{ playlist.nombre }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="boton boton-chico">+ Playlist</button>
+            </form>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+    <div class="vacio-grande">
+        <p>Aún no has comprado canciones.</p>
+        <a href="{% url 'explorar' %}" class="boton">Explorar música</a>
+    </div>
+{% endif %}
+{% endblock %}

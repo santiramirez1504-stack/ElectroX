@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% comment %}
+ MIS PLAYLISTS (vista: mis_playlists, ruta /playlists/)
+ Lista de playlists del usuario + formulario para crear una nueva.
+{% endcomment %}
+
+{% block titulo %}Mis playlists{% endblock %}
+
+{% block contenido %}
+<h1>Mis playlists</h1>
+
+<div class="dos-columnas">
+    <section>
+        {% if playlists %}
+            <div class="lista-playlists">
+                {% for playlist in playlists %}
+                <a href="{% url 'ver_playlist' playlist.id %}" class="acceso">
+                    <strong>{{ playlist.nombre }}</strong>
+                    <span>{{ playlist.num_canciones }} canción(es){% if playlist.descripcion %} &middot; {{ playlist.descripcion }}{% endif %}</span>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="vacio-grande">
+                <p>Todavía no tienes playlists. Crea la primera y agrégale canciones de tu biblioteca.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="caja-formulario caja-lateral">
+        <h2>Nueva playlist</h2>
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            {% include '_campos_formulario.html' with form=formulario %}
+            <button type="submit" class="boton boton-bloque">Crear playlist</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

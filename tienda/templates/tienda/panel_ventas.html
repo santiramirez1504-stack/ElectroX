@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% comment %}
+ PANEL DE VENTAS (vista: panel_ventas, ruta /panel/) - solo administradores
+ Indicadores, gráfica de barras de ventas por mes (hecha solo con CSS:
+ el alto de cada barra es un porcentaje calculado en la vista), canciones
+ más vendidas y últimos pedidos.
+{% endcomment %}
+{% load tienda_extras %}
+
+{% block titulo %}Panel de ventas{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <h1>Panel de ventas</h1>
+    <a href="{% url 'admin:index' %}" class="boton boton-secundario">Ir al administrador</a>
+</div>
+
+<section class="indicadores">
+    <div class="indicador"><span>Ingresos totales</span><strong>{{ indicadores.ingresos|pesos }}</strong></div>
+    <div class="indicador"><span>Pedidos pagados</span><strong>{{ indicadores.pedidos }}</strong></div>
+    <div class="indicador"><span>Clientes registrados</span><strong>{{ indicadores.clientes }}</strong></div>
+    <div class="indicador"><span>Canciones a la venta</span><strong>{{ indicadores.canciones }}</strong></div>
+    <div class="indicador"><span>Descuentos con cupones</span><strong>{{ indicadores.descuentos|pesos }}</strong></div>
+</section>
+
+<section>
+    <h2>Ventas de los últimos 6 meses</h2>
+    <div class="grafica" role="img" aria-label="Gráfica de ventas por mes">
+        {% for mes in ventas_por_mes %}
+        <div class="grafica-columna">
+            <span class="grafica-valor">{{ mes.total|pesos }}</span>
+            <div class="grafica-barra-fondo">
+                <div class="grafica-barra" style="height: {{ mes.porcentaje }}%"></div>
+            </div>
+            <span class="grafica-etiqueta">{{ mes.etiqueta }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="dos-columnas">
+    <section>
+        <h2>Más vendidas</h2>
+        {% if top_canciones %}
+        <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Canción</th><th class="derecha">Ventas</th><th class="derecha">Ingresos</th></tr></thead>
+            <tbody>
+            {% for cancion in top_canciones %}
+                <tr><td>{{ cancion.titulo }} <span class="nota">- {{ cancion.artista }}</span></td><td class="derecha">{{ cancion.num_ventas }}</td><td class="derecha">{{ cancion.ingresos|pesos }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}<p class="vacio">Aún no hay ventas.</p>{% endif %}
+    </section>
+
+    <section>
+        <h2>Últimos pedidos pagados</h2>
+        {% if ultimos %}
+        <div class="tabla-contenedor">
+        <table class="tabla">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th class="derecha">Total</th></tr></thead>
+            <tbody>
+            {% for pedido in ultimos %}
+                <tr>
+                    <td><a href="{% url 'admin:tienda_pedido_change' pedido.id %}">#{{ pedido.id }}</a> <a href="{% url 'factura' pedido.id %}" target="_blank" rel="noopener" class="nota">factura</a></td>
+                    <td>{{ pedido.usuario.username }}</td>
+                    <td>{{ pedido.fecha_pedido|date:"d/m/Y" }}</td>
+                    <td class="derecha">{{ pedido.total|pesos }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        {% else %}<p class="vacio">Aún no hay pedidos pagados.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

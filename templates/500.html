@@ -1,0 +1,25 @@
+{% comment %}
+ Página de error 500 (error interno del servidor). Se usa cuando DEBUG=False
+ y algo falla en el código. NO extiende base.html a propósito: si el error
+ viene de la base de datos o del menú, esta página debe poder mostrarse igual,
+ así que es HTML simple sin consultas ni variables.
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Error | ElectroX</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0b1a; color: #f1effa; font-family: system-ui, sans-serif; text-align: center; padding: 16px; }
+        a { color: #22d3ee; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Algo salió mal</h1>
+        <p>Tuvimos un problema en el servidor. Intenta de nuevo en unos minutos.</p>
+        <p><a href="/">Volver al inicio</a></p>
+    </main>
+</body>
+</html>

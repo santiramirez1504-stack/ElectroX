@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{# MIS FAVORITOS (vista: biblioteca.mis_favoritos): canciones marcadas con ♥ #}
+
+{% block titulo %}Favoritos{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <h1>Mis favoritos</h1>
+    {% if canciones %}<button type="button" class="boton boton-secundario" data-reproducir="lista-favoritos">&#9654; Escuchar muestras</button>{% endif %}
+</div>
+
+{% if canciones %}
+    <div class="grilla" id="lista-favoritos" data-lista>
+        {% for cancion in canciones %}{% include 'tienda/_tarjeta_cancion.html' %}{% endfor %}
+    </div>
+{% else %}
+    <div class="vacio-grande">
+        <p>Aún no tienes favoritos. Toca el &#9829; en cualquier canción para guardarla aquí.</p>
+        <a href="{% url 'explorar' %}" class="boton">Explorar música</a>
+    </div>
+{% endif %}
+{% endblock %}

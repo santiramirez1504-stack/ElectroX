@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% comment %}
+ Página de error 404 (no encontrada). Django la usa automáticamente
+ cuando DEBUG=False y una URL no existe o una vista lanza Http404.
+ Con DEBUG=True se ve la página técnica amarilla de Django en su lugar.
+{% endcomment %}
+
+{% block titulo %}Página no encontrada{% endblock %}
+
+{% block contenido %}
+<div class="vacio-grande">
+    <h1>404</h1>
+    <p>La página que buscas no existe o no tienes acceso a ella.</p>
+    <a href="{% url 'inicio' %}" class="boton">Volver al inicio</a>
+</div>
+{% endblock %}

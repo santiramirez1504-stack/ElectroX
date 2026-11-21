@@ -1,41 +1,77 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Electrox - Catálogo</title>
-</head>
-<body>
-    <h1>Catálogo de canciones</h1>
+{% extends 'base.html' %}
+{% comment %}
+ Pantalla 3 - CATÁLOGO (vista: catalogo.lista_canciones)
+ Formulario de filtros (método GET: los filtros quedan en la URL y se
+ pueden compartir): texto, género, rango de precio y orden.
+ Debajo, las tarjetas y la paginación.
+{% endcomment %}
 
-    {% if messages %}
-        <ul>
-        {% for message in messages %}
-            <li>{{ message }}</li>
-        {% endfor %}
-        </ul>
+{% block titulo %}Catálogo{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <h1>{% if genero %}{{ genero }}{% else %}Catálogo de canciones{% endif %}</h1>
+    <p class="resultado">{{ total_resultados }} canción(es) encontrada(s)</p>
+</div>
+
+<form method="get" class="filtros" role="search">
+    <div class="filtro filtro-ancho">
+        <label for="q">Buscar</label>
+        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Título, artista o álbum">
+    </div>
+    <div class="filtro">
+        <label for="genero">Género</label>
+        <select id="genero" name="genero">
+            <option value="">Todos</option>
+            {% for g in generos %}
+                <option value="{{ g }}" {% if g == genero %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filtro filtro-precio">
+        <label for="precio_min">Precio</label>
+        <div class="rango">
+            <input type="number" id="precio_min" name="precio_min" value="{{ precio_min }}" placeholder="Mín" min="0" step="100" aria-label="Precio mínimo">
+            <span>-</span>
+            <input type="number" id="precio_max" name="precio_max" value="{{ precio_max }}" placeholder="Máx" min="0" step="100" aria-label="Precio máximo">
+        </div>
+    </div>
+    <div class="filtro">
+        <label for="orden">Ordenar por</label>
+        <select id="orden" name="orden">
+            {% for clave, texto in ordenes %}
+                <option value="{{ clave }}" {% if clave == orden %}selected{% endif %}>{{ texto }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filtro filtro-botones">
+        <button type="submit" class="boton">Aplicar</button>
+        {% if filtros_activos %}<a href="{% url 'lista_canciones' %}" class="boton boton-secundario">Limpiar</a>{% endif %}
+    </div>
+</form>
+
+<div class="grilla" data-lista>
+    {% for cancion in canciones %}
+        {% include 'tienda/_tarjeta_cancion.html' %}
+    {% empty %}
+        {% if filtros_activos %}
+            <p class="vacio">No encontramos canciones con esos filtros.</p>
+        {% else %}
+            <p class="vacio">No hay canciones disponibles todavía.</p>
+        {% endif %}
+    {% endfor %}
+</div>
+
+{# Paginación: solo aparece si hay más de una página #}
+{% if pagina.has_other_pages %}
+<nav class="paginacion" aria-label="Paginación">
+    {% if pagina.has_previous %}
+        <a href="?{{ parametros }}{% if parametros %}&{% endif %}page={{ pagina.previous_page_number }}" class="boton boton-secundario">&laquo; Anterior</a>
     {% endif %}
-
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Título</th>
-            <th>Artista</th>
-            <th>Álbum</th>
-            <th>Precio</th>
-            <th>Acción</th>
-        </tr>
-        {% for cancion in canciones %}
-        <tr>
-            <td>{{ cancion.titulo }}</td>
-            <td>{{ cancion.artista }}</td>
-            <td>{{ cancion.album }}</td>
-            <td>${{ cancion.precio }}</td>
-            <td>
-                <a href="{% url 'crear_pedido' cancion.id %}">Agregar al pedido</a>
-            </td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="5">No hay canciones disponibles todavía.</td></tr>
-        {% endfor %}
-    </table>
-</body>
-</html>
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}
+        <a href="?{{ parametros }}{% if parametros %}&{% endif %}page={{ pagina.next_page_number }}" class="boton boton-secundario">Siguiente &raquo;</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

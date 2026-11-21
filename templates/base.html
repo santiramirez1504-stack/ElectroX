@@ -1,0 +1,192 @@
+{% comment %}
+=====================================================================
+ ElectroX - Plantilla base (templates/base.html)
+=====================================================================
+ Esta es la plantilla "madre". Todas las pantallas empiezan con
+     {% extends 'base.html' %}
+ y solo rellenan los bloques que cambian:
+     {% block titulo %}    -> texto de la pestaña del navegador
+     {% block contenido %} -> el cuerpo de la página
+
+ Así el menú, los mensajes, el reproductor y el pie de página se
+ escriben UNA sola vez (consistencia visual del prototipo, RNF5).
+
+ Partes:
+   1. Encabezado: logo, menú principal, buscador, íconos de favoritos y
+      carrito, y menú de usuario (un <details> que se abre al hacer clic,
+      sin necesidad de JavaScript).
+   2. Mensajes flash.
+   3. Contenido de cada página.
+   4. Pie de página con enlaces.
+   5. Reproductor global: barra fija abajo que suena al presionar
+      cualquier botón ▶ (lo maneja static/js/electrox.js).
+
+ Variables disponibles en todas las páginas (context processors):
+     user, messages, cantidad_carrito, cantidad_favoritos
+{% endcomment %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    {# viewport: hace que la página se adapte al ancho del celular #}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="ElectroX: tienda virtual de música electrónica. Escucha, compra y descarga tus canciones favoritas.">
+    <title>{% block titulo %}Tienda de música{% endblock %} | ElectroX</title>
+    <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/electrox.css' %}">
+    {# defer: el script se ejecuta cuando la página terminó de cargar #}
+    <script src="{% static 'js/electrox.js' %}" defer></script>
+</head>
+<body>
+
+    {# ================= 1. ENCABEZADO ================= #}
+    <header class="menu">
+        <a href="{% url 'inicio' %}" class="logo" aria-label="ElectroX, ir al inicio">
+            <img src="{% static 'img/logo.svg' %}" alt="" width="34" height="34">
+            <span>Electro<b>X</b></span>
+        </a>
+
+        {# Botón hamburguesa: solo se ve en celular; abre/cierra el menú #}
+        <button type="button" class="boton-menu" id="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="menu-contenido" id="menu-principal">
+            <nav class="menu-enlaces" aria-label="Menú principal">
+                {# request.resolver_match.url_name = nombre de la ruta actual, para resaltar el enlace activo #}
+                {% with actual=request.resolver_match.url_name %}
+                <a href="{% url 'inicio' %}" {% if actual == 'inicio' %}class="activo"{% endif %}>Inicio</a>
+                <a href="{% url 'explorar' %}" {% if actual == 'explorar' %}class="activo"{% endif %}>Explorar</a>
+                <a href="{% url 'lista_canciones' %}" {% if actual == 'lista_canciones' %}class="activo"{% endif %}>Catálogo</a>
+                <a href="{% url 'biblioteca' %}" {% if actual == 'biblioteca' %}class="activo"{% endif %}>Mi biblioteca</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'mis_playlists' %}" {% if actual == 'mis_playlists' or actual == 'ver_playlist' %}class="activo"{% endif %}>Playlists</a>
+                {% endif %}
+                {% endwith %}
+            </nav>
+
+            <form action="{% url 'lista_canciones' %}" method="get" class="menu-buscador" role="search">
+                <label for="busqueda-menu" class="solo-lector">Buscar canciones</label>
+                <input type="search" id="busqueda-menu" name="q" placeholder="Buscar canción o artista" value="{{ request.GET.q }}">
+            </form>
+
+            <div class="menu-usuario">
+                <a href="{% url 'mis_favoritos' %}" class="icono-menu" title="Favoritos" aria-label="Favoritos ({{ cantidad_favoritos }})">
+                    &#9829;{% if cantidad_favoritos %}<span class="contador">{{ cantidad_favoritos }}</span>{% endif %}
+                </a>
+                <a href="{% url 'ver_carrito' %}" class="icono-menu" title="Carrito" aria-label="Carrito ({{ cantidad_carrito }})">
+                    {# Ícono de carrito dibujado con SVG (vectorial: se ve nítido a cualquier tamaño) #}
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+                    <span class="contador">{{ cantidad_carrito }}</span>
+                </a>
+
+                {% if user.is_authenticated %}
+                    {# <details>/<summary>: menú desplegable nativo del navegador #}
+                    <details class="menu-cuenta">
+                        <summary>
+                            <span class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|first|upper }}</span>
+                            <span class="saludo">{{ user.first_name|default:user.username }}</span>
+                        </summary>
+                        <div class="menu-desplegable">
+                            <a href="{% url 'perfil' %}">Mi perfil</a>
+                            <a href="{% url 'mis_pedidos' %}">Mis pedidos</a>
+                            <a href="{% url 'mis_favoritos' %}">Favoritos</a>
+                            <a href="{% url 'mis_playlists' %}">Playlists</a>
+                            {# Enlaces solo para el actor ADMINISTRADOR #}
+                            {% if user.is_staff %}
+                                <hr>
+                                <a href="{% url 'panel_ventas' %}">Panel de ventas</a>
+                                <a href="{% url 'admin:index' %}">Administración</a>
+                            {% endif %}
+                            <hr>
+                            {# Cerrar sesión debe ser un formulario POST (exigencia de Django 5+ por seguridad) #}
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit">Cerrar sesión</button>
+                            </form>
+                        </div>
+                    </details>
+                {% else %}
+                    <a href="{% url 'login' %}">Iniciar sesión</a>
+                    <a href="{% url 'registro' %}" class="boton boton-chico">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor" id="contenido">
+        {# ================= 2. MENSAJES FLASH ================= #}
+        {# message.tags vale success / error / info, y define el color del aviso #}
+        {% if messages %}
+            <ul class="mensajes" role="status">
+                {% for message in messages %}
+                    <li class="mensaje mensaje-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="mensaje-cerrar" aria-label="Cerrar aviso">&times;</button>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {# ================= 3. CONTENIDO DE CADA PÁGINA ================= #}
+        {% block contenido %}{% endblock %}
+    </main>
+
+    {# ================= 4. PIE DE PÁGINA ================= #}
+    <footer class="pie">
+        <div class="pie-columnas">
+            <div class="pie-marca">
+                <a href="{% url 'inicio' %}" class="logo"><img src="{% static 'img/logo.svg' %}" alt="" width="30" height="30"><span>Electro<b>X</b></span></a>
+                <p>Tu tienda de música electrónica: escucha, compra y descarga tus canciones favoritas al instante.</p>
+            </div>
+            <nav aria-label="Tienda">
+                <h3>Tienda</h3>
+                <a href="{% url 'explorar' %}">Explorar</a>
+                <a href="{% url 'lista_canciones' %}">Catálogo</a>
+                <a href="{% url 'lista_canciones' %}?genero=Techno">Techno</a>
+                <a href="{% url 'lista_canciones' %}?orden=vendidas">Más vendidas</a>
+            </nav>
+            <nav aria-label="Mi cuenta">
+                <h3>Mi cuenta</h3>
+                <a href="{% url 'perfil' %}">Perfil</a>
+                <a href="{% url 'mis_pedidos' %}">Mis pedidos</a>
+                <a href="{% url 'mis_favoritos' %}">Favoritos</a>
+                <a href="{% url 'biblioteca' %}">Mi biblioteca</a>
+            </nav>
+            <nav aria-label="Ayuda">
+                <h3>Ayuda</h3>
+                <a href="{% url 'ayuda' %}">Preguntas frecuentes</a>
+                <a href="{% url 'ayuda' %}#contacto">Contacto</a>
+                <a href="{% url 'ayuda' %}#pagos">Pagos y cupones</a>
+            </nav>
+        </div>
+        <p class="pie-legal">&copy; {% now "Y" %} ElectroX &middot; Proyecto formativo ADSO - SENA &middot; Muestras de audio y portadas de canciones reales: Apple Music / iTunes.</p>
+    </footer>
+
+    {# ================= 5. REPRODUCTOR GLOBAL ================= #}
+    {# hidden: oculto hasta que se presione un botón ▶. Lo controla electrox.js #}
+    <div class="reproductor" id="reproductor" hidden>
+        <div class="rep-cancion">
+            <img id="rep-portada" src="" alt="" width="48" height="48">
+            <div class="rep-info">
+                <a id="rep-titulo" href="#">Canción</a>
+                <span id="rep-artista"></span>
+            </div>
+        </div>
+        <div class="rep-controles">
+            <button type="button" id="rep-anterior" aria-label="Anterior">&#9198;</button>
+            <button type="button" id="rep-play" class="rep-play" aria-label="Reproducir o pausar">&#9654;</button>
+            <button type="button" id="rep-siguiente" aria-label="Siguiente">&#9197;</button>
+        </div>
+        <div class="rep-barra">
+            <span id="rep-tiempo">0:00</span>
+            <input type="range" id="rep-progreso" min="0" max="100" value="0" step="0.1" aria-label="Posición de la canción">
+            <span id="rep-duracion">0:00</span>
+        </div>
+        <input type="range" id="rep-volumen" class="rep-volumen" min="0" max="1" step="0.05" value="0.8" aria-label="Volumen">
+        <button type="button" id="rep-cerrar" class="rep-cerrar" aria-label="Cerrar reproductor">&times;</button>
+        <audio id="rep-audio" preload="none"></audio>
+    </div>
+</body>
+</html>

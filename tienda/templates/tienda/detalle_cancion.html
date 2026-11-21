@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% comment %}
+ FICHA DE CANCIÓN (vista: catalogo.detalle_cancion, ruta /cancion/<id>/)
+   - Portada grande con botón ▶ (muestra, o canción completa si ya es tuya).
+   - Datos, calificación promedio, precio, comprar y favorito.
+   - Reseñas: lista + formulario (solo si compraste la canción).
+   - Canciones relacionadas.
+{% endcomment %}
+{% load tienda_extras %}
+
+{% block titulo %}{{ cancion.titulo }} - {{ cancion.artista }}{% endblock %}
+
+{% block contenido %}
+<p class="migas"><a href="{% url 'lista_canciones' %}">Catálogo</a> / <a href="{% url 'lista_canciones' %}?genero={{ cancion.genero|urlencode }}">{{ cancion.genero }}</a> / {{ cancion.titulo }}</p>
+
+<section class="ficha">
+    <div class="ficha-portada">
+        {% include 'tienda/_portada.html' %}
+        {% if cancion.id in compradas and cancion.archivo %}
+            {% url 'escuchar_cancion' cancion.id as url_completa %}
+            {% include 'tienda/_boton_play.html' with audio=url_completa clase='play-flotante play-grande' %}
+        {% else %}
+            {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra clase='play-flotante play-grande' %}
+        {% endif %}
+    </div>
+
+    <div class="ficha-info">
+        <h1>{{ cancion.titulo }}</h1>
+        <a class="ficha-artista" href="{% url 'artista' cancion.artista %}">{{ cancion.artista }}</a>
+
+        <p class="calificacion calificacion-grande">
+            <span class="estrellas">{{ cancion.promedio|estrellas }}</span>
+            {% if cancion.num_resenas %}
+                <strong>{{ cancion.promedio|floatformat:1 }}</strong> <small>({{ cancion.num_resenas }} reseña{{ cancion.num_resenas|pluralize }})</small>
+            {% else %}
+                <small>Sin reseñas todavía</small>
+            {% endif %}
+        </p>
+
+        <dl class="ficha-datos">
+            <dt>Álbum</dt><dd>{{ cancion.album }}</dd>
+            <dt>Género</dt><dd><a href="{% url 'lista_canciones' %}?genero={{ cancion.genero|urlencode }}">{{ cancion.genero }}</a></dd>
+            <dt>Duración</dt><dd>{{ cancion.duracion_texto }}</dd>
+            <dt>Lanzamiento</dt><dd>{{ cancion.fecha_lanzamiento|date:"Y" }}</dd>
+            <dt>Ventas</dt><dd>{{ cancion.num_ventas }}</dd>
+        </dl>
+
+        {% if cancion.id in compradas and cancion.archivo %}
+            <p class="nota">Ya es tuya: presiona ▶ para escucharla completa.</p>
+        {% elif cancion.url_muestra %}
+            <p class="nota">Presiona ▶ para escuchar una muestra gratis.</p>
+        {% else %}
+            <p class="nota">Esta canción todavía no tiene muestra de audio.</p>
+        {% endif %}
+
+        <p class="precio precio-grande">{{ cancion.precio|pesos }}</p>
+        <div class="ficha-acciones">
+            {% if cancion.disponible %}
+                <div class="ficha-boton">{% include 'tienda/_boton_compra.html' %}</div>
+            {% else %}
+                <p class="mensaje mensaje-info">Esta canción ya no está a la venta, pero sigue en tu biblioteca.</p>
+            {% endif %}
+            {% include 'tienda/_boton_favorito.html' with clase='favorito-grande' %}
+        </div>
+    </div>
+</section>
+
+{# ================= RESEÑAS ================= #}
+<section id="resenas" class="resenas">
+    <h2>Reseñas</h2>
+
+    {% if formulario_resena %}
+        <form method="post" action="{% url 'guardar_resena' cancion.id %}" class="caja-formulario caja-resena formulario">
+            {% csrf_token %}
+            <h3>{% if mi_resena %}Edita tu reseña{% else %}Califica esta canción{% endif %}</h3>
+            {# Estrellas: radios ordenados 5..1; el CSS los muestra de derecha a izquierda #}
+            <fieldset class="selector-estrellas">
+                <legend>Tu calificación</legend>
+                {% for opcion in formulario_resena.calificacion %}
+                    {{ opcion.tag }}<label for="{{ opcion.id_for_label }}" title="{{ opcion.choice_label }} estrella(s)">&#9733;</label>
+                {% endfor %}
+            </fieldset>
+            <label for="{{ formulario_resena.comentario.id_for_label }}">Comentario</label>
+            {{ formulario_resena.comentario }}
+            <div class="acciones-carrito">
+                <button type="submit" class="boton">{% if mi_resena %}Actualizar reseña{% else %}Publicar reseña{% endif %}</button>
+            </div>
+        </form>
+        {% if mi_resena %}
+            <form method="post" action="{% url 'eliminar_resena' cancion.id %}" class="acciones-carrito">
+                {% csrf_token %}
+                <button type="submit" class="boton boton-peligro boton-chico">Eliminar mi reseña</button>
+            </form>
+        {% endif %}
+    {% elif user.is_authenticated %}
+        <p class="nota">Compra esta canción para poder calificarla.</p>
+    {% else %}
+        <p class="nota"><a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Inicia sesión</a> y compra la canción para calificarla.</p>
+    {% endif %}
+
+    <div class="lista-resenas">
+        {% for resena in resenas %}
+            <article class="resena">
+                <div class="resena-encabezado">
+                    <span class="avatar" aria-hidden="true">{{ resena.usuario.first_name|default:resena.usuario.username|first|upper }}</span>
+                    <div>
+                        <strong>{{ resena.usuario.first_name|default:resena.usuario.username }}</strong>
+                        <span class="estrellas" title="{{ resena.calificacion }} de 5">{{ resena.calificacion|estrellas }}</span>
+                    </div>
+                    <time datetime="{{ resena.fecha|date:'c' }}">{{ resena.fecha|date:"d/m/Y" }}</time>
+                </div>
+                {% if resena.comentario %}<p>{{ resena.comentario|linebreaksbr }}</p>{% endif %}
+            </article>
+        {% empty %}
+            <p class="vacio">Nadie ha reseñado esta canción todavía.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if relacionadas %}
+<section>
+    <h2>También te puede gustar</h2>
+    <div class="grilla" data-lista>
+        {# with cambia el nombre de la variable para reutilizar la tarjeta #}
+        {% for relacionada in relacionadas %}
+            {% with cancion=relacionada %}{% include 'tienda/_tarjeta_cancion.html' %}{% endwith %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

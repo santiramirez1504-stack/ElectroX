@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% comment %}
+ REGISTRO (vista cuentas.views.registro, ruta /accounts/registro/)
+ Se recorren los campos del formulario con un for para no repetir HTML.
+ Cada campo trae: label, el input (field), help_text y errors.
+{% endcomment %}
+
+{% block titulo %}Crear cuenta{% endblock %}
+
+{% block contenido %}
+<section class="caja-formulario">
+    <h1>Crear cuenta</h1>
+
+    <form method="post" class="formulario" novalidate>
+        {% csrf_token %}
+        {% for campo in formulario %}
+            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+            {% for error in campo.errors %}
+                <p class="error-campo">{{ error }}</p>
+            {% endfor %}
+            {% if campo.name == 'password1' %}
+                <p class="ayuda">Mínimo 8 caracteres, que no sea solo números ni parecida a tu usuario.</p>
+            {% endif %}
+        {% endfor %}
+        <button type="submit" class="boton boton-bloque">Registrarme</button>
+    </form>
+
+    <p class="nota">¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a></p>
+</section>
+{% endblock %}

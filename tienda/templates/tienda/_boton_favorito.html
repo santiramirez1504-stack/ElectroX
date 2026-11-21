@@ -1,0 +1,17 @@
+{% comment %}
+ Botón ♥ de favoritos. Necesita: cancion, favoritos (conjunto de id).
+ - Con sesión: formulario POST que agrega o quita (alternar_favorito).
+ - Sin sesión: enlace al login.
+ aria-pressed indica a los lectores de pantalla si está activo.
+{% endcomment %}
+{% if user.is_authenticated %}
+    <form method="post" action="{% url 'alternar_favorito' cancion.id %}" class="form-favorito">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="boton-favorito {% if cancion.id in favoritos %}activo{% endif %} {{ clase }}"
+                aria-pressed="{% if cancion.id in favoritos %}true{% else %}false{% endif %}"
+                aria-label="{% if cancion.id in favoritos %}Quitar de favoritos{% else %}Agregar a favoritos{% endif %}: {{ cancion.titulo }}">&#9829;</button>
+    </form>
+{% else %}
+    <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="boton-favorito {{ clase }}" aria-label="Inicia sesión para guardar en favoritos">&#9829;</a>
+{% endif %}

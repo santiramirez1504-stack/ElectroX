@@ -1,0 +1,188 @@
+/* =====================================================================
+   ElectroX - Estilos del panel de administración (admin_electrox.css)
+   =====================================================================
+   El admin de Django define sus colores con VARIABLES CSS (--primary,
+   --body-bg, --link-fg, ...). En lugar de reescribir todo el admin,
+   aquí solo cambiamos el valor de esas variables por los colores de la
+   tienda (los mismos de electrox.css). Así cambian a la vez: menú,
+   tablas, formularios, botones, filtros, mensajes y página de login.
+
+   Se carga desde templates/admin/base_site.html (bloque extrastyle),
+   DESPUÉS de los estilos del admin, por eso nuestros valores ganan.
+
+   Organización:
+     1. Variables (paleta ElectroX aplicada al admin)
+     2. Encabezado y logo
+     3. Módulos, tablas y formularios
+     4. Componentes propios (indicadores, accesos, estados, miniaturas)
+     5. Celulares
+   ===================================================================== */
+
+/* ---------- 1. Variables ---------- */
+/* html[data-theme] cubre el caso de que el navegador tenga guardado el
+   modo claro/oscuro de una visita anterior al admin original. */
+:root, html[data-theme="light"], html[data-theme="dark"], html[data-theme="auto"] {
+    color-scheme: dark;
+
+    --primary: #2a2154;            /* fondo de los títulos de cada módulo */
+    --secondary: #17142b;
+    --accent: #22d3ee;             /* cian neón */
+    --primary-fg: #ffffff;
+
+    --body-fg: #f1effa;
+    --body-bg: #0d0b1a;
+    --body-quiet-color: #b4aed3;
+    --body-medium-color: #d4cfee;
+    --body-loud-color: #ffffff;
+
+    --header-color: #f1effa;
+    --header-branding-color: #ffffff;
+    --header-bg: #17142b;
+    --header-link-color: #f1effa;
+
+    --breadcrumbs-fg: #b4aed3;
+    --breadcrumbs-link-fg: #22d3ee;
+    --breadcrumbs-bg: #211d3d;
+
+    --link-fg: #22d3ee;
+    --link-hover-color: #67e8f9;
+    --link-selected-fg: #a78bfa;
+
+    --hairline-color: #2a2548;
+    --border-color: #3a3466;
+
+    --error-fg: #f87171;
+
+    /* Mensajes: fondos oscuros + íconos claros del propio admin */
+    --message-debug-bg: #2a2548;
+    --message-debug-icon: url("../admin/img/icon-debug-dark.svg");
+    --message-info-bg: #123a5a;
+    --message-info-icon: url("../admin/img/icon-info-dark.svg");
+    --message-success-bg: #0f3d24;
+    --message-success-icon: url("../admin/img/icon-yes-dark.svg");
+    --message-warning-bg: #4a3209;
+    --message-warning-icon: url("../admin/img/icon-alert-dark.svg");
+    --message-error-bg: #4c1414;
+    --message-error-icon: url("../admin/img/icon-no-dark.svg");
+
+    --darkened-bg: #17142b;        /* filas alternas, cajas de filtros */
+    --selected-bg: #211d3d;
+    --selected-row: #2e1f5e;       /* fila marcada con la casilla */
+
+    --button-fg: #ffffff;
+    --button-bg: #8b5cf6;          /* violeta eléctrico, igual que la tienda */
+    --button-hover-bg: #7c3aed;
+    --default-button-bg: #7c3aed;  /* botón "Guardar" */
+    --default-button-hover-bg: #8b5cf6;
+    --close-button-bg: #3a3466;
+    --close-button-hover-bg: #4a4380;
+    --delete-button-bg: #dc2626;
+    --delete-button-hover-bg: #b91c1c;
+
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #3a3466;
+    --object-tools-hover-bg: #8b5cf6;
+
+    --font-family-primary: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- 2. Encabezado y logo ---------- */
+#header {
+    border-bottom: 2px solid;
+    border-image: linear-gradient(90deg, #8b5cf6, #22d3ee) 1;   /* línea degradada violeta -> cian */
+}
+
+.ex-logo {
+    font-size: 1.6rem; font-weight: 800; letter-spacing: .5px;
+    color: #ffffff !important; text-decoration: none;
+}
+.ex-logo span { color: var(--accent); }
+.ex-logo small {
+    font-size: .8rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--body-quiet-color); margin-left: .5rem;
+}
+
+#user-tools a, #logout-form button { border-bottom-color: rgba(34, 211, 238, .4); }
+#user-tools a:hover, #logout-form button:hover { color: var(--accent); }
+
+/* ---------- 3. Módulos, tablas y formularios ---------- */
+.module, #changelist-filter, .dashboard #content-related {
+    border-radius: 12px;
+    overflow: hidden;
+}
+.module h2, .module caption, .inline-group h2 {
+    background: linear-gradient(90deg, #4c1d95, #2a2154);
+    letter-spacing: .5px;
+}
+.dashboard .module table th a { font-weight: 600; }
+
+#changelist table thead th, .inline-group thead th { background: var(--selected-bg); }
+
+input[type=text], input[type=password], input[type=email], input[type=url],
+input[type=number], input[type=tel], input[type=search], textarea, select, .vTextField {
+    border-radius: 8px;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent) !important; outline: none; }
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    border-radius: 8px;
+}
+.object-tools a { border-radius: 999px; }
+
+/* Barra de filtros de la derecha */
+#changelist-filter h2 { background: linear-gradient(90deg, #4c1d95, #2a2154); }
+#changelist-filter li.selected a { color: var(--accent); }
+
+/* ---------- 4. Componentes propios ---------- */
+/* Indicadores de la portada del admin */
+.ex-indicadores {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+}
+.ex-indicador {
+    display: flex; flex-direction: column; gap: 4px; padding: 14px 16px;
+    background: var(--secondary); border: 1px solid var(--border-color); border-radius: 12px;
+}
+.ex-indicador span { color: var(--body-quiet-color); font-size: .8rem; }
+.ex-indicador strong { font-size: 1.5rem; color: #ffffff; }
+.ex-indicador.ex-alerta { border-color: #f59e0b; }
+.ex-indicador.ex-alerta strong { color: #fbbf24; }
+
+/* Botones de accesos rápidos */
+.ex-accesos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+a.ex-boton {
+    display: inline-block; padding: 8px 16px; border-radius: 999px;
+    background: var(--button-bg); color: #ffffff; font-weight: 600; text-decoration: none;
+}
+a.ex-boton:hover { background: var(--button-hover-bg); color: #ffffff; }
+a.ex-boton.ex-boton-secundario { background: transparent; border: 1px solid var(--border-color); color: var(--body-fg); }
+a.ex-boton.ex-boton-secundario:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Estado de pedidos y tipo de usuario como etiquetas de color */
+.ex-estado { padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.ex-estado-pagado { background: rgba(34, 197, 94, .15); color: #4ade80; }
+.ex-estado-pendiente { background: rgba(34, 211, 238, .15); color: #22d3ee; }
+.ex-estado-cancelado { background: rgba(239, 68, 68, .15); color: #f87171; }
+
+/* Miniatura de la portada en la lista de canciones */
+.ex-miniatura {
+    width: 40px; height: 40px; border-radius: 6px; object-fit: cover;
+    display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+}
+.ex-sin-portada {
+    background: linear-gradient(135deg, #8b5cf6, #0e7490);
+    color: #ffffff; font-weight: 800; font-size: 1rem;
+}
+.ex-portada-grande { max-width: 220px; border-radius: 12px; }
+
+.ex-pie {
+    text-align: center; color: var(--body-quiet-color); font-size: .85rem;
+    padding: 16px; border-top: 1px solid var(--hairline-color);
+}
+
+/* ---------- 5. Celulares ---------- */
+@media (max-width: 767px) {
+    .ex-logo { font-size: 1.3rem; }
+    .ex-logo small { display: none; }
+    .ex-indicadores { grid-template-columns: repeat(2, 1fr); }
+}

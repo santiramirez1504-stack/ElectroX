@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{# RECUPERAR CONTRASEÑA - Paso 2 (PasswordResetDoneView, /accounts/recuperar/enviado/) #}
+
+{% block titulo %}Correo enviado{% endblock %}
+
+{% block contenido %}
+<section class="caja-formulario">
+    <h1>Revisa tu correo</h1>
+    <p>Si existe una cuenta con ese correo, te enviamos un enlace para crear una contraseña nueva.</p>
+    <p class="nota">¿No llegó? Revisa la carpeta de spam o vuelve a intentarlo.</p>
+    <a href="{% url 'login' %}" class="boton boton-bloque">Ir a iniciar sesión</a>
+</section>
+{% endblock %}

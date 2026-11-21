@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{# RECUPERAR CONTRASEÑA - Paso 4 (PasswordResetCompleteView, /accounts/recuperar/listo/) #}
+
+{% block titulo %}Contraseña cambiada{% endblock %}
+
+{% block contenido %}
+<section class="caja-formulario">
+    <h1>¡Listo!</h1>
+    <p>Tu contraseña fue cambiada. Ya puedes iniciar sesión con la nueva.</p>
+    <a href="{% url 'login' %}" class="boton boton-bloque">Iniciar sesión</a>
+</section>
+{% endblock %}

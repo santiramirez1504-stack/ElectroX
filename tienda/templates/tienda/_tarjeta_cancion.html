@@ -1,0 +1,38 @@
+{% comment %}
+=====================================================================
+ Tarjeta de canción (fragmento reutilizable)
+=====================================================================
+ Se incluye desde inicio, explorar, catálogo, artista, favoritos y ficha:
+     {% include 'tienda/_tarjeta_cancion.html' %}
+ (el guion bajo al inicio del nombre indica que NO es una página completa).
+
+ Necesita en el contexto: cancion, en_carrito, compradas, favoritos.
+ Si la canción viene con estadísticas (con_estadisticas) muestra estrellas.
+
+ Sobre la portada flotan: el botón ▶ (escuchar la muestra) y el ♥.
+{% endcomment %}
+{% load tienda_extras %}
+{# El enlace a la ficha se calcula UNA vez y se reutiliza (rendimiento, prueba CP-020) #}
+{% url 'detalle_cancion' cancion.id as url_ficha %}
+<article class="tarjeta">
+    <div class="tarjeta-portada">
+        <a href="{{ url_ficha }}" tabindex="-1" aria-hidden="true">
+            {% include 'tienda/_portada.html' %}
+        </a>
+        {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra clase='play-flotante' %}
+        {% include 'tienda/_boton_favorito.html' with clase='favorito-flotante' %}
+        {% if cancion.genero == 'Techno' %}<span class="etiqueta">Techno</span>{% endif %}
+    </div>
+    <div class="tarjeta-cuerpo">
+        <h3 class="tarjeta-titulo"><a href="{{ url_ficha }}">{{ cancion.titulo }}</a></h3>
+        <a class="tarjeta-artista" href="{% url 'artista' cancion.artista %}">{{ cancion.artista }}</a>
+        <p class="tarjeta-detalle">{{ cancion.album }} &middot; {{ cancion.duracion_texto }}</p>
+        {% if cancion.num_resenas %}
+            <p class="calificacion" title="{{ cancion.promedio|floatformat:1 }} de 5">
+                <span class="estrellas">{{ cancion.promedio|estrellas }}</span> <small>({{ cancion.num_resenas }})</small>
+            </p>
+        {% endif %}
+        <p class="precio">{{ cancion.precio|pesos }}</p>
+        {% include 'tienda/_boton_compra.html' %}
+    </div>
+</article>

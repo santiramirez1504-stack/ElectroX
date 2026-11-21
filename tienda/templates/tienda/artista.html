@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% comment %}
+ PÁGINA DE ARTISTA (vista: catalogo.artista, ruta /artista/<nombre>/)
+ Cabecera con la portada más reciente difuminada de fondo, datos del
+ artista y todas sus canciones. "Reproducir todo" toca la lista en orden.
+{% endcomment %}
+
+{% block titulo %}{{ nombre }}{% endblock %}
+
+{% block contenido %}
+<section class="cabecera-artista" {% if portada %}style="--fondo-artista: url('{{ portada }}')"{% endif %}>
+    <div class="cabecera-artista-contenido">
+        <span class="avatar avatar-grande" aria-hidden="true">{{ nombre|first|upper }}</span>
+        <div>
+            <p class="banner-etiqueta">Artista</p>
+            <h1>{{ nombre }}</h1>
+            <p>{{ canciones|length }} canción(es) &middot; {{ generos|join:", " }}</p>
+            <button type="button" class="boton" data-reproducir="canciones-artista">&#9654; Reproducir todo</button>
+        </div>
+    </div>
+</section>
+
+<div class="grilla" id="canciones-artista" data-lista>
+    {% for cancion in canciones %}
+        {% include 'tienda/_tarjeta_cancion.html' %}
+    {% endfor %}
+</div>
+{% endblock %}

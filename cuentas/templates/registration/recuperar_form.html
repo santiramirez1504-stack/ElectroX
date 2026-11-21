@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% comment %}
+ RECUPERAR CONTRASEÑA - Paso 1 (PasswordResetView, /accounts/recuperar/)
+ El usuario escribe su correo. Si existe una cuenta con ese correo,
+ Django le envía un enlace (en desarrollo, el correo sale en la consola).
+ Por seguridad, la respuesta es la misma exista o no el correo: así nadie
+ puede averiguar qué correos están registrados.
+{% endcomment %}
+
+{% block titulo %}Recuperar contraseña{% endblock %}
+
+{% block contenido %}
+<section class="caja-formulario">
+    <h1>Recuperar contraseña</h1>
+    <p class="nota">Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</p>
+    <form method="post" class="formulario">
+        {% csrf_token %}
+        {% include '_campos_formulario.html' with form=form %}
+        <button type="submit" class="boton boton-bloque">Enviar enlace</button>
+    </form>
+    <p class="nota"><a href="{% url 'login' %}">Volver a iniciar sesión</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "admin/index.html" %}
+{% comment %}
+=====================================================================
+ ElectroX - Portada del ADMIN (templates/admin/index.html)
+=====================================================================
+ Extiende la portada ORIGINAL del admin (Django permite que una plantilla
+ extienda a la que está reemplazando) y le agrega arriba:
+   - Indicadores del negocio (con la etiqueta {% resumen_tienda %}).
+   - Accesos rápidos a las tareas más comunes.
+ {{ block.super }} pinta después el contenido original (lista de modelos).
+{% endcomment %}
+{% load tienda_extras %}
+
+{% block content %}
+{% resumen_tienda as resumen %}
+
+<section class="ex-indicadores" aria-label="Resumen de la tienda">
+    <div class="ex-indicador"><span>Ingresos</span><strong>{{ resumen.ingresos|pesos }}</strong></div>
+    <div class="ex-indicador"><span>Pedidos pagados</span><strong>{{ resumen.pedidos_pagados }}</strong></div>
+    <div class="ex-indicador"><span>Carritos abiertos</span><strong>{{ resumen.carritos_abiertos }}</strong></div>
+    <div class="ex-indicador"><span>Clientes</span><strong>{{ resumen.clientes }}</strong></div>
+    <div class="ex-indicador"><span>Canciones a la venta</span><strong>{{ resumen.canciones }}</strong></div>
+    <div class="ex-indicador {% if resumen.sin_audio %}ex-alerta{% endif %}"><span>Canciones sin audio</span><strong>{{ resumen.sin_audio }}</strong></div>
+</section>
+
+<section class="ex-accesos" aria-label="Accesos rápidos">
+    <a href="{% url 'admin:tienda_cancion_add' %}" class="ex-boton">+ Nueva canción</a>
+    <a href="{% url 'admin:tienda_pedido_changelist' %}?estado__exact=PENDIENTE" class="ex-boton ex-boton-secundario">Pedidos pendientes</a>
+    <a href="{% url 'admin:tienda_cancion_changelist' %}?disponible__exact=0" class="ex-boton ex-boton-secundario">Canciones retiradas</a>
+    <a href="{% url 'panel_ventas' %}" class="ex-boton ex-boton-secundario">Ver panel de ventas</a>
+</section>
+
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% comment %}
+ Pantalla 4 - CARRITO DE COMPRAS (vista: carrito.ver_carrito)
+ Izquierda: canciones del carrito (con ▶ para escuchar y botón Quitar).
+ Derecha: resumen con cupón de descuento, subtotal, descuento, total y Pagar.
+ Cada acción es un formulario POST con {% csrf_token %} (protección CSRF).
+{% endcomment %}
+{% load tienda_extras %}
+
+{% block titulo %}Carrito{% endblock %}
+
+{% block contenido %}
+<h1>Carrito de compras</h1>
+
+{% if detalles %}
+<div class="dos-columnas">
+    <section class="lista-pistas" data-lista>
+        {% for detalle in detalles %}
+        {% with cancion=detalle.cancion %}
+        <article class="pista">
+            <a href="{% url 'detalle_cancion' cancion.id %}" class="pista-portada" tabindex="-1" aria-hidden="true">{% include 'tienda/_portada.html' %}</a>
+            <div class="pista-info">
+                <a href="{% url 'detalle_cancion' cancion.id %}"><strong>{{ cancion.titulo }}</strong></a>
+                <span>{{ cancion.artista }} &middot; {{ cancion.duracion_texto }}</span>
+            </div>
+            <div class="pista-acciones">
+                {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra %}
+                <strong class="pista-precio">{{ detalle.precio_unitario|pesos }}</strong>
+                <form method="post" action="{% url 'quitar_del_carrito' detalle.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="boton boton-peligro boton-chico">Quitar</button>
+                </form>
+            </div>
+        </article>
+        {% endwith %}
+        {% endfor %}
+
+        <div class="acciones-carrito acciones-izquierda">
+            <a href="{% url 'lista_canciones' %}" class="boton boton-secundario">&larr; Seguir comprando</a>
+            <form method="post" action="{% url 'vaciar_carrito' %}" onsubmit="return confirm('¿Quitar todas las canciones del carrito?');">
+                {% csrf_token %}
+                <button type="submit" class="boton boton-peligro">Vaciar carrito</button>
+            </form>
+        </div>
+    </section>
+
+    <aside class="caja-formulario caja-lateral resumen-compra">
+        <h2>Resumen</h2>
+
+        {# --- Cupón --- #}
+        {% if carrito.cupon %}
+            <div class="cupon-aplicado">
+                <span>Cupón <strong>{{ carrito.cupon.codigo }}</strong> (-{{ carrito.cupon.porcentaje }}%)</span>
+                <form method="post" action="{% url 'quitar_cupon' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="enlace-boton">Quitar</button>
+                </form>
+            </div>
+        {% else %}
+            <form method="post" action="{% url 'aplicar_cupon' %}" class="form-cupon">
+                {% csrf_token %}
+                <label for="{{ formulario_cupon.codigo.id_for_label }}">{{ formulario_cupon.codigo.label }}</label>
+                <div class="form-en-linea">
+                    {{ formulario_cupon.codigo }}
+                    <button type="submit" class="boton boton-secundario">Aplicar</button>
+                </div>
+            </form>
+        {% endif %}
+
+        {# --- Montos --- #}
+        <dl class="montos">
+            <dt>Subtotal ({{ detalles|length }} canción{{ detalles|length|pluralize:"es" }})</dt><dd>{{ carrito.subtotal|pesos }}</dd>
+            {% if carrito.descuento %}<dt>Descuento</dt><dd class="descuento">-{{ carrito.descuento|pesos }}</dd>{% endif %}
+            <dt class="monto-total">Total</dt><dd class="monto-total">{{ carrito.total|pesos }}</dd>
+        </dl>
+
+        <form method="post" action="{% url 'pagar_carrito' %}">
+            {% csrf_token %}
+            <button type="submit" class="boton boton-bloque">Pagar {{ carrito.total|pesos }}</button>
+        </form>
+        <p class="nota">El pago es simulado: no se realiza ningún cobro real.</p>
+    </aside>
+</div>
+{% else %}
+    <div class="vacio-grande">
+        <p>Tu carrito está vacío.</p>
+        <a href="{% url 'lista_canciones' %}" class="boton">Ir al catálogo</a>
+    </div>
+{% endif %}
+{% endblock %}

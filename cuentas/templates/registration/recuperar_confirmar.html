@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% comment %}
+ RECUPERAR CONTRASEÑA - Paso 3 (PasswordResetConfirmView)
+ Página a la que lleva el enlace del correo. Django revisa el token:
+   validlink = True  -> el enlace sirve: se muestra el formulario.
+   validlink = False -> el enlace ya se usó o caducó.
+{% endcomment %}
+
+{% block titulo %}Nueva contraseña{% endblock %}
+
+{% block contenido %}
+<section class="caja-formulario">
+    {% if validlink %}
+        <h1>Crea tu nueva contraseña</h1>
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            {% include '_campos_formulario.html' with form=form %}
+            <button type="submit" class="boton boton-bloque">Guardar contraseña</button>
+        </form>
+    {% else %}
+        <h1>Enlace no válido</h1>
+        <p>Este enlace ya se usó o caducó. Pide uno nuevo.</p>
+        <a href="{% url 'password_reset' %}" class="boton boton-bloque">Pedir otro enlace</a>
+    {% endif %}
+</section>
+{% endblock %}

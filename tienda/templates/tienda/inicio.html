@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% comment %}
+ Pantalla 1 - HOME (vista: catalogo.inicio)
+   1. Banner principal con la canción destacada (spotlight): portada grande,
+      botón ▶ y botón de compra.
+   2. Accesos rápidos a las secciones del mapa de navegación.
+   3. Filas de canciones: destacadas, lo nuevo en Techno y novedades.
+      data-lista en cada fila: el reproductor toca la fila completa en orden.
+   4. Géneros y beneficios de la tienda.
+{% endcomment %}
+{% load tienda_extras %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<section class="banner">
+    <div class="banner-texto">
+        <p class="banner-etiqueta">Nueva colección Techno</p>
+        <h1>Tu música electrónica, a un clic</h1>
+        <p>Escucha muestras gratis, compra tus canciones favoritas y llévalas en tu biblioteca. Techno, house, trance y mucho más.</p>
+        <div class="banner-acciones">
+            <a href="{% url 'lista_canciones' %}?genero=Techno" class="boton">Escuchar Techno</a>
+            <a href="{% url 'explorar' %}" class="boton boton-secundario">Explorar música</a>
+        </div>
+    </div>
+
+    {% if spotlight %}
+    {% with cancion=spotlight %}
+    <div class="spotlight">
+        <div class="spotlight-portada">
+            <a href="{% url 'detalle_cancion' cancion.id %}" tabindex="-1" aria-hidden="true">{% include 'tienda/_portada.html' %}</a>
+            {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra clase='play-flotante play-grande' %}
+        </div>
+        <div class="spotlight-info">
+            <span class="banner-etiqueta">Destacada</span>
+            <a href="{% url 'detalle_cancion' cancion.id %}" class="spotlight-titulo">{{ cancion.titulo }}</a>
+            <a href="{% url 'artista' cancion.artista %}" class="spotlight-artista">{{ cancion.artista }}</a>
+            <p class="precio">{{ cancion.precio|pesos }}</p>
+            {% include 'tienda/_boton_compra.html' %}
+        </div>
+    </div>
+    {% endwith %}
+    {% endif %}
+</section>
+
+{# Accesos rápidos a las 4 secciones del mapa de navegación #}
+<section class="accesos">
+    <a href="{% url 'explorar' %}" class="acceso"><strong>Explorar</strong><span>Novedades, más vendidas y mejor calificadas</span></a>
+    <a href="{% url 'lista_canciones' %}" class="acceso"><strong>Catálogo</strong><span>Busca, filtra y ordena</span></a>
+    <a href="{% url 'ver_carrito' %}" class="acceso"><strong>Carrito</strong><span>{{ cantidad_carrito }} canción(es)</span></a>
+    <a href="{% url 'biblioteca' %}" class="acceso"><strong>Mi biblioteca</strong><span>Lo que ya compraste</span></a>
+</section>
+
+{% if destacadas %}
+<section>
+    <div class="titulo-seccion"><h2>Destacadas</h2><a href="{% url 'lista_canciones' %}?genero=Techno">Ver todo el Techno &rarr;</a></div>
+    <div class="grilla" data-lista>
+        {% for cancion in destacadas %}{% include 'tienda/_tarjeta_cancion.html' %}{% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if techno %}
+<section>
+    <div class="titulo-seccion"><h2>Lo nuevo en Techno</h2><a href="{% url 'lista_canciones' %}?genero=Techno&orden=nuevas">Ver más &rarr;</a></div>
+    <div class="grilla" data-lista>
+        {% for cancion in techno %}{% include 'tienda/_tarjeta_cancion.html' %}{% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section>
+    <div class="titulo-seccion"><h2>Novedades</h2><a href="{% url 'lista_canciones' %}?orden=nuevas">Ver catálogo &rarr;</a></div>
+    <div class="grilla" data-lista>
+        {% for cancion in novedades %}
+            {% include 'tienda/_tarjeta_cancion.html' %}
+        {% empty %}
+            <p class="vacio">Pronto tendremos canciones disponibles.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section>
+    <h2>Géneros</h2>
+    <div class="chips">
+        {% for g in generos %}
+            <a class="chip" href="{% url 'lista_canciones' %}?genero={{ g.genero|urlencode }}">{{ g.genero }} <span>{{ g.total }}</span></a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="beneficios" aria-label="Beneficios">
+    <div><strong>Escucha antes de comprar</strong><span>Muestras gratis de cada canción</span></div>
+    <div><strong>Descarga inmediata</strong><span>Tus compras quedan en tu biblioteca</span></div>
+    <div><strong>Pago seguro</strong><span>Protegido y con comprobante</span></div>
+    <div><strong>Cupones de descuento</strong><span>Ahorra con códigos promocionales</span></div>
+</section>
+{% endblock %}

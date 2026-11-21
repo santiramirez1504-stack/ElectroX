@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% comment %}
+ DETALLE DE PLAYLIST (vista: ver_playlist, ruta /playlists/<id>/)
+ Canciones de la playlist con reproductor y botón para quitar, más un
+ formulario para agregar canciones de la biblioteca que aún no están.
+ Al final, botón para eliminar la playlist (pide confirmación con
+ onsubmit="return confirm(...)", un diálogo del navegador).
+{% endcomment %}
+
+{% block titulo %}{{ playlist.nombre }}{% endblock %}
+
+{% block contenido %}
+<p class="migas"><a href="{% url 'mis_playlists' %}">Mis playlists</a> / {{ playlist.nombre }}</p>
+<div class="encabezado">
+    <h1>{{ playlist.nombre }}</h1>
+    {% if canciones %}<button type="button" class="boton" data-reproducir="lista-playlist">&#9654; Reproducir playlist</button>{% endif %}
+</div>
+{% if playlist.descripcion %}<p class="nota">{{ playlist.descripcion }}</p>{% endif %}
+
+{% if disponibles_para_agregar %}
+<form method="post" action="{% url 'agregar_a_playlist' %}" class="buscador">
+    {% csrf_token %}
+    <input type="hidden" name="playlist_id" value="{{ playlist.id }}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label for="cancion_id" class="solo-lector">Canción</label>
+    <select name="cancion_id" id="cancion_id">
+        {% for cancion in disponibles_para_agregar %}
+            <option value="{{ cancion.id }}">{{ cancion.titulo }} - {{ cancion.artista }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="boton">Agregar a la playlist</button>
+</form>
+{% endif %}
+
+{% if canciones %}
+<div class="lista-pistas" id="lista-playlist" data-lista>
+    {% for cancion in canciones %}
+    <article class="pista">
+        <span class="pista-numero">{{ forloop.counter }}</span>
+        <div class="pista-info">
+            <strong>{{ cancion.titulo }}</strong>
+            <span>{{ cancion.artista }} &middot; {{ cancion.duracion_texto }}</span>
+        </div>
+        <div class="pista-acciones">
+            {% if cancion.archivo %}
+                {% url 'escuchar_cancion' cancion.id as url_completa %}
+                {% include 'tienda/_boton_play.html' with audio=url_completa %}
+            {% else %}
+                {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra %}
+            {% endif %}
+            <form method="post" action="{% url 'quitar_de_playlist' playlist.id cancion.id %}">
+                {% csrf_token %}
+                <button type="submit" class="boton boton-peligro boton-chico">Quitar</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+    <div class="vacio-grande">
+        {% if disponibles_para_agregar %}
+            <p>Esta playlist está vacía. Agrégale canciones con el menú de arriba.</p>
+        {% else %}
+            <p>Esta playlist está vacía y no tienes canciones en tu biblioteca para agregar.</p>
+            <a href="{% url 'lista_canciones' %}" class="boton">Ir al catálogo</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<form method="post" action="{% url 'eliminar_playlist' playlist.id %}" class="acciones-carrito"
+      onsubmit="return confirm('¿Eliminar la playlist {{ playlist.nombre|escapejs }}? Tus canciones seguirán en la biblioteca.');">
+    {% csrf_token %}
+    <button type="submit" class="boton boton-peligro">Eliminar playlist</button>
+</form>
+{% endblock %}

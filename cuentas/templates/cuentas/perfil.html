@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% comment %}
+ MI PERFIL (vista cuentas.views.perfil, ruta /accounts/perfil/)
+ Resumen de actividad + formulario para editar datos personales.
+{% endcomment %}
+
+{% block titulo %}Mi perfil{% endblock %}
+
+{% block contenido %}
+<h1>Mi perfil</h1>
+
+<section class="indicadores">
+    <div class="indicador"><span>Canciones compradas</span><strong>{{ resumen.canciones }}</strong></div>
+    <div class="indicador"><span>Pedidos pagados</span><strong>{{ resumen.pedidos }}</strong></div>
+    <div class="indicador"><span>Playlists</span><strong>{{ resumen.playlists }}</strong></div>
+</section>
+
+<section class="caja-formulario caja-ancha">
+    <h2>Mis datos</h2>
+    <p class="nota">Usuario: <strong>{{ user.username }}</strong> &middot; Miembro desde {{ user.date_joined|date:"d/m/Y" }}</p>
+    <form method="post" class="formulario">
+        {% csrf_token %}
+        {% include '_campos_formulario.html' with form=formulario %}
+        <button type="submit" class="boton boton-bloque">Guardar cambios</button>
+    </form>
+    <p class="nota"><a href="{% url 'cambiar_clave' %}">Cambiar mi contraseña</a></p>
+</section>
+{% endblock %}

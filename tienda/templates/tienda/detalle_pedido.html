@@ -1,29 +1,47 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Electrox - Mi pedido</title>
-</head>
-<body>
-    <h1>Pedido #{{ pedido.id }}</h1>
-    <p>Estado: {{ pedido.estado }}</p>
-    <p>Total: ${{ pedido.total }}</p>
+{% extends 'base.html' %}
+{% comment %}
+ DETALLE DE UN PEDIDO (vista: pedidos.ver_pedido)
+ Solo el dueño del pedido puede verlo (la vista filtra por usuario).
+ Si está PAGADO, ofrece ver/descargar la factura.
+{% endcomment %}
+{% load tienda_extras %}
 
-    <table border="1" cellpadding="8">
+{% block titulo %}Pedido #{{ pedido.id }}{% endblock %}
+
+{% block contenido %}
+<div class="encabezado">
+    <h1>Pedido #{{ pedido.id }}</h1>
+    {% if pedido.estado == 'PAGADO' %}
+        <a href="{% url 'factura' pedido.id %}" class="boton" target="_blank" rel="noopener">Ver factura</a>
+    {% endif %}
+</div>
+
+<div class="resumen">
+    {# pedido.estado = valor guardado (PAGADO); get_estado_display = texto legible (Pagado) #}
+    <p><span class="estado estado-{{ pedido.estado|lower }}">Estado: {{ pedido.estado }}</span></p>
+    <p>Fecha: {{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</p>
+    {% if pedido.descuento %}<p>Subtotal: {{ pedido.subtotal|pesos }} &middot; Descuento ({{ pedido.cupon.codigo|default:"cupón" }}): -{{ pedido.descuento|pesos }}</p>{% endif %}
+    <p>Total: {{ pedido.total|pesos }}</p>
+</div>
+
+<div class="tabla-contenedor">
+<table class="tabla">
+    <thead><tr><th>Canción</th><th>Artista</th><th class="derecha">Precio unitario</th></tr></thead>
+    <tbody>
+        {% for detalle in detalles %}
         <tr>
-            <th>Canción</th>
-            <th>Artista</th>
-            <th>Precio unitario</th>
-        </tr>
-        {% for detalle in pedido.detalles.all %}
-        <tr>
-            <td>{{ detalle.cancion.titulo }}</td>
+            <td><a href="{% url 'detalle_cancion' detalle.cancion.id %}">{{ detalle.cancion.titulo }}</a></td>
             <td>{{ detalle.cancion.artista }}</td>
-            <td>${{ detalle.precio_unitario }}</td>
+            <td class="derecha">{{ detalle.precio_unitario|pesos }}</td>
         </tr>
         {% endfor %}
-    </table>
+    </tbody>
+</table>
+</div>
 
-    <a href="{% url 'lista_canciones' %}">Volver al catálogo</a>
-</body>
-</html>
+<p class="acciones-carrito">
+    <a href="{% url 'mis_pedidos' %}" class="boton boton-secundario">Mis pedidos</a>
+    {% if pedido.estado == 'PAGADO' %}<a href="{% url 'biblioteca' %}" class="boton boton-secundario">Ir a mi biblioteca</a>{% endif %}
+    <a href="{% url 'lista_canciones' %}" class="boton boton-secundario">Volver al catálogo</a>
+</p>
+{% endblock %}
