@@ -69,7 +69,7 @@
 
         {# --- Montos --- #}
         <dl class="montos">
-            <dt>Subtotal ({{ detalles|length }} canción{{ detalles|length|pluralize:"es" }})</dt><dd>{{ carrito.subtotal|pesos }}</dd>
+            <dt>Subtotal ({{ detalles|length }} {{ detalles|length|pluralize:"canción,canciones" }})</dt><dd>{{ carrito.subtotal|pesos }}</dd>
             {% if carrito.descuento %}<dt>Descuento</dt><dd class="descuento">-{{ carrito.descuento|pesos }}</dd>{% endif %}
             <dt class="monto-total">Total</dt><dd class="monto-total">{{ carrito.total|pesos }}</dd>
         </dl>
