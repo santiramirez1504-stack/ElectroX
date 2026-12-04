@@ -1166,3 +1166,70 @@ class PortadaYMuestraExternaTest(TestCase):
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertContains(self.client.get(reverse('inicio')), 'Destacada')
         print('\n  [Diseño] inicio (con canción destacada), explorar y ayuda -> 200')
+
+
+class CP024RecorridoCompletoUsuarioNuevoTest(TestCase):
+    """CP-024 | RF-01, RF-03, RF-05, RF-06, RF-15, RF-16 Recorrido completo de un usuario nuevo.
+
+    Reemplaza en lo funcional a CP-023 (cinco usuarios compran sin ayuda), que no se
+    pudo ejecutar por no contar con usuarios externos. Esta prueba NO mide usabilidad:
+    comprueba que todo el camino que haría una persona nueva funciona de principio a fin,
+    en orden y con la misma sesión, como lo haría desde el navegador.
+    """
+
+    def setUp(self):
+        crear_cancion_prueba('Levels', 'Avicii', genero='Progressive House', precio='3500.00')
+        self.cancion = crear_cancion_prueba('Selected', 'Charlotte de Witte', genero='Techno', precio='4800.00')
+        Cupon.objects.create(codigo='TECHNO20', porcentaje=20)
+
+    def test_recorrido_completo(self):
+        """CP-024: un visitante se registra, busca, compra con cupón y encuentra su canción"""
+        # 1. Llega como visitante y ve el inicio
+        self.assertEqual(self.client.get(reverse('inicio')).status_code, 200)
+        print('\n  [Paso 1] visitante abre el inicio -> 200')
+
+        # 2. Intenta comprar sin cuenta: lo manda a iniciar sesión
+        respuesta = self.client.post(reverse('crear_pedido', args=[self.cancion.id]))
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn('/accounts/login/', respuesta['Location'])
+        print('  [Paso 2] agregar al carrito sin cuenta -> lo envía a /accounts/login/')
+
+        # 3. Se registra y queda con la sesión iniciada
+        respuesta = self.client.post(reverse('registro'), {
+            'username': 'nuevo', 'first_name': 'Camila', 'email': 'camila@correo.com',
+            'password1': 'ClaveSegura2026', 'password2': 'ClaveSegura2026',
+        }, follow=True)
+        self.assertTrue(respuesta.context['user'].is_authenticated)
+        self.assertContains(respuesta, '¡Bienvenido a ElectroX, Camila!')
+        print('  [Paso 3] registro de "nuevo" -> sesión iniciada y mensaje de bienvenida')
+
+        # 4. Busca por artista y encuentra la canción
+        respuesta = self.client.get(reverse('lista_canciones'), {'q': 'charlotte'})
+        self.assertEqual([c.titulo for c in respuesta.context['canciones']], ['Selected'])
+        print('  [Paso 4] búsqueda "charlotte" -> encuentra "Selected"')
+
+        # 5. Abre la ficha y la agrega al carrito
+        self.assertContains(self.client.get(reverse('detalle_cancion', args=[self.cancion.id])), 'Agregar al carrito')
+        respuesta = self.client.post(reverse('crear_pedido', args=[self.cancion.id]), follow=True)
+        self.assertContains(respuesta, 'añadida a tu carrito')
+        print('  [Paso 5] ficha de la canción -> agregada al carrito')
+
+        # 6. Aplica el cupón TECHNO20 en el carrito
+        respuesta = self.client.post(reverse('aplicar_cupon'), {'codigo': 'TECHNO20'}, follow=True)
+        self.assertContains(respuesta, 'Cupón TECHNO20 aplicado')
+        carrito = Pedido.objects.get(usuario__username='nuevo', estado=Pedido.Estado.PENDIENTE)
+        self.assertEqual(carrito.total, Decimal('3840.00'))
+        print(f'  [Paso 6] cupón TECHNO20 -> total ${carrito.total:.0f} (antes $4800)')
+
+        # 7. Paga y ve el mensaje de pago exitoso
+        respuesta = self.client.post(reverse('pagar_carrito'), follow=True)
+        self.assertContains(respuesta, 'Pago exitoso')
+        carrito.refresh_from_db()
+        self.assertEqual(carrito.estado, Pedido.Estado.PAGADO)
+        print(f'  [Paso 7] pagar -> pedido #{carrito.id} en estado PAGADO')
+
+        # 8. La canción está en su biblioteca y tiene su factura
+        biblioteca = self.client.get(reverse('biblioteca'))
+        self.assertEqual([c.titulo for c in biblioteca.context['canciones']], ['Selected'])
+        self.assertContains(self.client.get(reverse('factura', args=[carrito.id])), f'FAC-{carrito.id:06d}')
+        print(f'  [Paso 8] biblioteca -> "Selected" | factura FAC-{carrito.id:06d} disponible')
