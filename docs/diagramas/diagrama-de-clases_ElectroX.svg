@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1166" viewBox="0 0 1600 1166" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="rombo" viewBox="0 0 16 10" refX="0" refY="5" markerWidth="18" markerHeight="11" orient="auto"><path d="M0,5 L8,0 L16,5 L8,10 Z" fill="#1f2333"/></marker><marker id="flecha" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#475569" stroke-width="1.5"/></marker></defs>
+<rect width="1600" height="1166" fill="#ffffff"/>
+<text x="800.0" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#4c1d95">Diagrama de clases – ElectroX (modelos de Django)</text>
+<rect x="80" y="60" width="410" height="283" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="80" y="60" width="410" height="50" fill="#e2e8f0" stroke="#1f2333" stroke-width="1.5"/>
+<text x="285.0" y="76" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">«Django: auth_user»</text>
+<text x="285.0" y="98" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">User</text>
+<text x="90" y="128" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="90" y="147" font-size="13" fill="#1f2333">+ username: str(150)  {único}</text>
+<text x="90" y="166" font-size="13" fill="#1f2333">+ first_name: str(150)</text>
+<text x="90" y="185" font-size="13" fill="#1f2333">+ last_name: str(150)</text>
+<text x="90" y="204" font-size="13" fill="#1f2333">+ email: str</text>
+<text x="90" y="223" font-size="13" fill="#1f2333">+ password: str  {cifrada PBKDF2}</text>
+<text x="90" y="242" font-size="13" fill="#1f2333">+ is_staff: bool</text>
+<text x="90" y="261" font-size="13" fill="#1f2333">+ is_active: bool</text>
+<text x="90" y="280" font-size="13" fill="#1f2333">+ date_joined: datetime</text>
+<line x1="80" y1="293" x2="490" y2="293" stroke="#1f2333" stroke-width="1.2"/>
+<text x="90" y="311" font-size="13" fill="#1f2333">+ check_password(clave): bool</text>
+<text x="90" y="330" font-size="13" fill="#1f2333">+ set_password(clave): void</text>
+<rect x="80" y="413" width="410" height="191" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="80" y="413" width="410" height="34" fill="#ede9fe" stroke="#1f2333" stroke-width="1.5"/>
+<text x="285.0" y="435" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Playlist</text>
+<text x="90" y="465" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="90" y="484" font-size="13" fill="#1f2333">+ usuario: User  {FK}</text>
+<text x="90" y="503" font-size="13" fill="#1f2333">+ nombre: str(80)</text>
+<text x="90" y="522" font-size="13" fill="#1f2333">+ descripcion: str(200)</text>
+<text x="90" y="541" font-size="13" fill="#1f2333">+ canciones: Cancion[0..*]  {N a N}</text>
+<text x="90" y="560" font-size="13" fill="#1f2333">+ fecha_creacion: datetime</text>
+<line x1="80" y1="573" x2="490" y2="573" stroke="#1f2333" stroke-width="1.2"/>
+<rect x="80" y="674" width="410" height="153" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="80" y="674" width="410" height="34" fill="#ede9fe" stroke="#1f2333" stroke-width="1.5"/>
+<text x="285.0" y="696" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Favorito</text>
+<text x="90" y="726" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="90" y="745" font-size="13" fill="#1f2333">+ usuario: User  {FK}</text>
+<text x="90" y="764" font-size="13" fill="#1f2333">+ cancion: Cancion  {FK}</text>
+<text x="90" y="783" font-size="13" fill="#1f2333">+ fecha: datetime</text>
+<line x1="80" y1="796" x2="490" y2="796" stroke="#1f2333" stroke-width="1.2"/>
+<rect x="80" y="897" width="410" height="191" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="80" y="897" width="410" height="34" fill="#ede9fe" stroke="#1f2333" stroke-width="1.5"/>
+<text x="285.0" y="919" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Resena</text>
+<text x="90" y="949" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="90" y="968" font-size="13" fill="#1f2333">+ usuario: User  {FK}</text>
+<text x="90" y="987" font-size="13" fill="#1f2333">+ cancion: Cancion  {FK}</text>
+<text x="90" y="1006" font-size="13" fill="#1f2333">+ calificacion: int  {1..5}</text>
+<text x="90" y="1025" font-size="13" fill="#1f2333">+ comentario: str(500)</text>
+<text x="90" y="1044" font-size="13" fill="#1f2333">+ fecha: datetime</text>
+<line x1="80" y1="1057" x2="490" y2="1057" stroke="#1f2333" stroke-width="1.2"/>
+<text x="90" y="1075" font-size="13" fill="#1f2333">+ clean(): void</text>
+<rect x="640" y="60" width="410" height="324" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="640" y="60" width="410" height="34" fill="#fef3c7" stroke="#1f2333" stroke-width="1.5"/>
+<text x="845.0" y="82" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Pedido</text>
+<text x="650" y="112" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="650" y="131" font-size="13" fill="#1f2333">+ usuario: User  {FK}</text>
+<text x="650" y="150" font-size="13" fill="#1f2333">+ fecha_pedido: datetime</text>
+<text x="650" y="169" font-size="13" fill="#1f2333">+ estado: Estado</text>
+<text x="650" y="188" font-size="13" fill="#1f2333">+ cupon: Cupon  {FK, opcional}</text>
+<text x="650" y="207" font-size="13" fill="#1f2333">+ subtotal: Decimal</text>
+<text x="650" y="226" font-size="13" fill="#1f2333">+ descuento: Decimal</text>
+<text x="650" y="245" font-size="13" fill="#1f2333">+ total: Decimal</text>
+<line x1="640" y1="258" x2="1050" y2="258" stroke="#1f2333" stroke-width="1.2"/>
+<text x="650" y="276" font-size="13" fill="#1f2333">+ carrito_de(usuario): Pedido  «classmethod»</text>
+<text x="650" y="295" font-size="13" fill="#1f2333">+ numero_factura(): str  «property»</text>
+<text x="650" y="314" font-size="13" fill="#1f2333">+ recalcular_total(): void</text>
+<text x="650" y="333" font-size="13" fill="#1f2333">+ aplicar_cupon(codigo): Cupon</text>
+<text x="650" y="352" font-size="13" fill="#1f2333">+ quitar_cupon(): void</text>
+<text x="650" y="371" font-size="13" fill="#1f2333">+ pagar(): void</text>
+<rect x="640" y="454" width="410" height="172" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="640" y="454" width="410" height="34" fill="#fef3c7" stroke="#1f2333" stroke-width="1.5"/>
+<text x="845.0" y="476" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">DetallePedido</text>
+<text x="650" y="506" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="650" y="525" font-size="13" fill="#1f2333">+ pedido: Pedido  {FK}</text>
+<text x="650" y="544" font-size="13" fill="#1f2333">+ cancion: Cancion  {FK}</text>
+<text x="650" y="563" font-size="13" fill="#1f2333">+ precio_unitario: Decimal</text>
+<line x1="640" y1="576" x2="1050" y2="576" stroke="#1f2333" stroke-width="1.2"/>
+<text x="650" y="594" font-size="13" fill="#1f2333">+ clean(): void</text>
+<text x="650" y="613" font-size="13" fill="#1f2333">+ save(): void</text>
+<rect x="640" y="696" width="410" height="400" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="640" y="696" width="410" height="34" fill="#e0f2fe" stroke="#1f2333" stroke-width="1.5"/>
+<text x="845.0" y="718" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Cancion</text>
+<text x="650" y="748" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="650" y="767" font-size="13" fill="#1f2333">+ titulo: str(150)</text>
+<text x="650" y="786" font-size="13" fill="#1f2333">+ artista: str(120)</text>
+<text x="650" y="805" font-size="13" fill="#1f2333">+ album: str(150)</text>
+<text x="650" y="824" font-size="13" fill="#1f2333">+ genero: str(80)</text>
+<text x="650" y="843" font-size="13" fill="#1f2333">+ precio: Decimal</text>
+<text x="650" y="862" font-size="13" fill="#1f2333">+ duracion: timedelta</text>
+<text x="650" y="881" font-size="13" fill="#1f2333">+ fecha_lanzamiento: date</text>
+<text x="650" y="900" font-size="13" fill="#1f2333">+ disponible: bool</text>
+<text x="650" y="919" font-size="13" fill="#1f2333">+ destacada: bool</text>
+<text x="650" y="938" font-size="13" fill="#1f2333">+ portada: File</text>
+<text x="650" y="957" font-size="13" fill="#1f2333">+ muestra: File</text>
+<text x="650" y="976" font-size="13" fill="#1f2333">+ archivo: File  {privado}</text>
+<text x="650" y="995" font-size="13" fill="#1f2333">+ portada_url: URL</text>
+<text x="650" y="1014" font-size="13" fill="#1f2333">+ muestra_url: URL</text>
+<line x1="640" y1="1027" x2="1050" y2="1027" stroke="#1f2333" stroke-width="1.2"/>
+<text x="650" y="1045" font-size="13" fill="#1f2333">+ url_portada(): str  «property»</text>
+<text x="650" y="1064" font-size="13" fill="#1f2333">+ url_muestra(): str  «property»</text>
+<text x="650" y="1083" font-size="13" fill="#1f2333">+ duracion_texto(): str  «property»</text>
+<rect x="1150" y="60" width="410" height="248" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="1150" y="60" width="410" height="34" fill="#dcfce7" stroke="#1f2333" stroke-width="1.5"/>
+<text x="1355.0" y="82" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Cupon</text>
+<text x="1160" y="112" font-size="13" fill="#1f2333">+ id: int  {PK}</text>
+<text x="1160" y="131" font-size="13" fill="#1f2333">+ codigo: str(30)  {único}</text>
+<text x="1160" y="150" font-size="13" fill="#1f2333">+ descripcion: str(150)</text>
+<text x="1160" y="169" font-size="13" fill="#1f2333">+ porcentaje: int  {1..90}</text>
+<text x="1160" y="188" font-size="13" fill="#1f2333">+ activo: bool</text>
+<text x="1160" y="207" font-size="13" fill="#1f2333">+ fecha_fin: date  {opcional}</text>
+<text x="1160" y="226" font-size="13" fill="#1f2333">+ usos_maximos: int  {opcional}</text>
+<line x1="1150" y1="239" x2="1560" y2="239" stroke="#1f2333" stroke-width="1.2"/>
+<text x="1160" y="257" font-size="13" fill="#1f2333">+ usos(): int  «property»</text>
+<text x="1160" y="276" font-size="13" fill="#1f2333">+ validar(): void</text>
+<text x="1160" y="295" font-size="13" fill="#1f2333">+ save(): void</text>
+<rect x="1150" y="378" width="410" height="119" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="1150" y="378" width="410" height="50" fill="#fef3c7" stroke="#1f2333" stroke-width="1.5"/>
+<text x="1355.0" y="394" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">«enumeration»</text>
+<text x="1355.0" y="416" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Estado</text>
+<text x="1160" y="446" font-size="13" fill="#1f2333">PENDIENTE</text>
+<text x="1160" y="465" font-size="13" fill="#1f2333">PAGADO</text>
+<text x="1160" y="484" font-size="13" fill="#1f2333">CANCELADO</text>
+<rect x="1150" y="696" width="410" height="150" fill="#fff" stroke="#1f2333" stroke-width="1.5"/>
+<rect x="1150" y="696" width="410" height="50" fill="#e0f2fe" stroke="#1f2333" stroke-width="1.5"/>
+<text x="1355.0" y="712" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">«QuerySet»</text>
+<text x="1355.0" y="734" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">CancionQuerySet</text>
+<line x1="1150" y1="777" x2="1560" y2="777" stroke="#1f2333" stroke-width="1.2"/>
+<text x="1160" y="795" font-size="13" fill="#1f2333">+ disponibles(): QuerySet</text>
+<text x="1160" y="814" font-size="13" fill="#1f2333">+ compradas_por(usuario): QuerySet</text>
+<text x="1160" y="833" font-size="13" fill="#1f2333">+ con_estadisticas(): QuerySet</text>
+<path d="M490,120 L640,120" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="496" y="114" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="634" y="114" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="565.0" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569" font-style="italic">realiza</text>
+<path d="M1050,120 L1150,120" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="1056" y="114" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="1144" y="114" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">0..1</text>
+<text x="1100.0" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569" font-style="italic">usa</text>
+<path d="M845.0,384 L845.0,454" fill="none" stroke="#1f2333" stroke-width="1.4" marker-start="url(#rombo)"/>
+<text x="855.0" y="416" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="855.0" y="446" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="835.0" y="423.0" text-anchor="end" font-size="12" font-weight="bold" fill="#475569" font-style="italic">contiene</text>
+<path d="M845.0,626 L845.0,696" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="855.0" y="644" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="855.0" y="688" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="835.0" y="665.0" text-anchor="end" font-size="12" font-weight="bold" fill="#475569" font-style="italic">vende</text>
+<path d="M1050,344 L1100,344 L1100,418 L1150,418" fill="none" stroke="#1f2333" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#flecha)"/>
+<text x="1106" y="381.0" text-anchor="start" font-size="12" font-weight="bold" fill="#475569" font-style="italic">«usa»</text>
+<path d="M1050,746 L1150,746" fill="none" stroke="#1f2333" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#flecha)"/>
+<text x="1100.0" y="738" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569" font-style="italic">objects</text>
+<path d="M285.0,343 L285.0,413" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="295.0" y="361" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="295.0" y="405" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="275.0" y="382.0" text-anchor="end" font-size="12" font-weight="bold" fill="#475569" font-style="italic">crea</text>
+<path d="M490,463 L590,463 L590,756 L640,756" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="494" y="457" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="634" y="750" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="595" y="613.5" text-anchor="start" font-size="12" font-weight="bold" fill="#475569" font-style="italic">agrupa</text>
+<path d="M490,724 L555,724 L555,866 L640,866" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="494" y="718" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="634" y="860" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="560" y="799.0" text-anchor="start" font-size="12" font-weight="bold" fill="#475569" font-style="italic">marca</text>
+<path d="M490,947 L520,947 L520,976 L640,976" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="494" y="941" text-anchor="start" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="634" y="970" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="525" y="965.5" text-anchor="start" font-size="12" font-weight="bold" fill="#475569" font-style="italic">califica</text>
+<path d="M80,303 L55,303 L55,714 L80,714" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="76" y="299" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="76" y="708" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<path d="M80,323 L30,323 L30,937 L80,937" fill="none" stroke="#1f2333" stroke-width="1.4"/>
+<text x="76" y="319" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">1</text>
+<text x="76" y="931" text-anchor="end" font-size="13" font-weight="bold" fill="#b91c1c">0..*</text>
+<text x="40" y="1126" font-size="12" fill="#475569">Notación: ◆ composición (al borrar el pedido se borran sus detalles) · línea continua: asociación con multiplicidad · línea punteada: dependencia.</text>
+<text x="40" y="1146" font-size="12" fill="#475569">{PK} llave primaria · {FK} llave foránea · «property» se usa como atributo calculado · «classmethod» método de clase. Colores: usuario y su música (violeta), compra (amarillo), catálogo (azul), descuentos (verde).</text>
+</svg>

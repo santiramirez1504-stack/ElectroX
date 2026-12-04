@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1388" viewBox="0 0 920 1388" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#475569" stroke-width="1.5"/></marker><marker id="herencia" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,0 L12,6 L0,12 Z" fill="#fff" stroke="#1f2333" stroke-width="1.2"/></marker></defs>
+<rect width="920" height="1388" fill="#ffffff"/>
+<rect x="330" y="40" width="560" height="1298" rx="14" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+<text x="610.0" y="70" text-anchor="middle" font-size="20" font-weight="bold" fill="#4c1d95">Sistema ElectroX – Tienda virtual de música</text>
+<line x1="180" y1="258.0" x2="430" y2="113.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="258.0" x2="430" y2="171.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="258.0" x2="430" y2="229.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="258.0" x2="430" y2="287.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="258.0" x2="430" y2="345.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="258.0" x2="430" y2="403.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="495.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="553.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="611.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="669.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="727.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="785.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="843.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="901.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="727.0" x2="430" y2="959.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="1167.0" x2="430" y2="1051.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="1167.0" x2="430" y2="1109.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="1167.0" x2="430" y2="1167.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="1167.0" x2="430" y2="1225.0" stroke="#94a3b8" stroke-width="1.2"/>
+<line x1="180" y1="1167.0" x2="430" y2="1283.0" stroke="#94a3b8" stroke-width="1.2"/>
+<ellipse cx="580.0" cy="113.0" rx="150.0" ry="23.0" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/>
+<text x="580.0" y="118.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-01</tspan> Registrarse</text>
+<ellipse cx="580.0" cy="171.0" rx="150.0" ry="23.0" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/>
+<text x="580.0" y="176.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-02</tspan> Iniciar sesión</text>
+<ellipse cx="580.0" cy="229.0" rx="150.0" ry="23.0" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/>
+<text x="580.0" y="234.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-03</tspan> Recuperar contraseña</text>
+<ellipse cx="580.0" cy="287.0" rx="150.0" ry="23.0" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/>
+<text x="580.0" y="292.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-04</tspan> Buscar y filtrar el catálogo</text>
+<ellipse cx="580.0" cy="345.0" rx="150.0" ry="23.0" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/>
+<text x="580.0" y="350.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-05</tspan> Ver canción y artista</text>
+<ellipse cx="580.0" cy="403.0" rx="150.0" ry="23.0" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.6"/>
+<text x="580.0" y="408.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-06</tspan> Escuchar muestra</text>
+<ellipse cx="580.0" cy="495.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="500.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-07</tspan> Gestionar carrito</text>
+<ellipse cx="580.0" cy="553.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="558.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-08</tspan> Aplicar cupón</text>
+<ellipse cx="580.0" cy="611.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="616.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-09</tspan> Pagar pedido</text>
+<ellipse cx="580.0" cy="669.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="674.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-10</tspan> Consultar pedidos y factura</text>
+<ellipse cx="580.0" cy="727.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="732.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-11</tspan> Escuchar y descargar compras</text>
+<ellipse cx="580.0" cy="785.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="790.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-12</tspan> Gestionar playlists</text>
+<ellipse cx="580.0" cy="843.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="848.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-13</tspan> Gestionar favoritos</text>
+<ellipse cx="580.0" cy="901.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="906.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-14</tspan> Calificar canción</text>
+<ellipse cx="580.0" cy="959.0" rx="150.0" ry="23.0" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="580.0" y="964.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-15</tspan> Gestionar perfil</text>
+<ellipse cx="580.0" cy="1051.0" rx="150.0" ry="23.0" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+<text x="580.0" y="1056.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-16</tspan> Gestionar catálogo</text>
+<ellipse cx="580.0" cy="1109.0" rx="150.0" ry="23.0" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+<text x="580.0" y="1114.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-17</tspan> Gestionar pedidos</text>
+<ellipse cx="580.0" cy="1167.0" rx="150.0" ry="23.0" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+<text x="580.0" y="1172.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-18</tspan> Gestionar cupones</text>
+<ellipse cx="580.0" cy="1225.0" rx="150.0" ry="23.0" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+<text x="580.0" y="1230.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-19</tspan> Moderar reseñas</text>
+<ellipse cx="580.0" cy="1283.0" rx="150.0" ry="23.0" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+<text x="580.0" y="1288.0" text-anchor="middle" font-size="15" fill="#1f2333"><tspan font-weight="bold">UC-20</tspan> Consultar panel de ventas</text>
+<path d="M722,229.0 C825,229.0 825,171.0 722,171.0" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#flecha)"/>
+<text x="804.1" y="205.0" font-size="13" fill="#475569" font-style="italic">«extend»</text>
+<path d="M722,553.0 C825,553.0 825,495.0 722,495.0" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#flecha)"/>
+<text x="804.1" y="529.0" font-size="13" fill="#475569" font-style="italic">«extend»</text>
+<circle cx="150" cy="220.0" r="14" fill="#fff" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="234.0" x2="150" y2="272.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="128" y1="246.0" x2="172" y2="246.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="272.0" x2="132" y2="298.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="272.0" x2="168" y2="298.0" stroke="#1f2333" stroke-width="2"/>
+<text x="150" y="320.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Visitante</text>
+<circle cx="150" cy="689.0" r="14" fill="#fff" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="703.0" x2="150" y2="741.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="128" y1="715.0" x2="172" y2="715.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="741.0" x2="132" y2="767.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="741.0" x2="168" y2="767.0" stroke="#1f2333" stroke-width="2"/>
+<text x="150" y="789.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Cliente</text>
+<circle cx="150" cy="1129.0" r="14" fill="#fff" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="1143.0" x2="150" y2="1181.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="128" y1="1155.0" x2="172" y2="1155.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="1181.0" x2="132" y2="1207.0" stroke="#1f2333" stroke-width="2"/>
+<line x1="150" y1="1181.0" x2="168" y2="1207.0" stroke="#1f2333" stroke-width="2"/>
+<text x="150" y="1229.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2333">Administrador</text>
+<line x1="90" y1="677.0" x2="90" y2="328.0" stroke="#1f2333" stroke-width="1.4" marker-end="url(#herencia)"/>
+<line x1="90" y1="1117.0" x2="90" y2="797.0" stroke="#1f2333" stroke-width="1.4" marker-end="url(#herencia)"/>
+<text x="20" y="1370" font-size="12" fill="#64748b">Las flechas de triángulo indican herencia: el Cliente puede hacer todo lo del Visitante, y el Administrador todo lo del Cliente.</text>
+</svg>

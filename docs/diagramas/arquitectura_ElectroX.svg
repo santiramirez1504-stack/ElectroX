@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1080" viewBox="0 0 1500 1080" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#334155"/></marker></defs>
+<rect width="1500" height="1080" fill="#fff"/>
+<text x="750.0" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#1f2333">Arquitectura del sistema ElectroX</text>
+<circle cx="240" cy="70" r="9" fill="none" stroke="#1f2333" stroke-width="1.6"/><path d="M240,79 L240,96 M228,86 L252,86 M240,96 L230,110 M240,96 L250,110" stroke="#1f2333" stroke-width="1.6" fill="none"/><text x="260" y="92" font-size="14" font-weight="bold">Visitante</text>
+<circle cx="480" cy="70" r="9" fill="none" stroke="#1f2333" stroke-width="1.6"/><path d="M480,79 L480,96 M468,86 L492,86 M480,96 L470,110 M480,96 L490,110" stroke="#1f2333" stroke-width="1.6" fill="none"/><text x="500" y="92" font-size="14" font-weight="bold">Cliente</text>
+<circle cx="720" cy="70" r="9" fill="none" stroke="#1f2333" stroke-width="1.6"/><path d="M720,79 L720,96 M708,86 L732,86 M720,96 L710,110 M720,96 L730,110" stroke="#1f2333" stroke-width="1.6" fill="none"/><text x="740" y="92" font-size="14" font-weight="bold">Administrador</text>
+<rect x="60" y="120" width="1020" height="170" rx="14" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+<text x="76" y="148" font-size="16" font-weight="bold" fill="#0369a1">Navegador web (Chrome, Edge, Firefox – computador y celular)</text>
+<rect x="60" y="360" width="1020" height="400" rx="14" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+<text x="76" y="388" font-size="16" font-weight="bold" fill="#6d28d9">Servidor de aplicación: Django 6.0 (Python 3.15) – patrón MVT</text>
+<rect x="60" y="830" width="1020" height="190" rx="14" fill="#fefce8" stroke="#a16207" stroke-width="2"/>
+<text x="76" y="858" font-size="16" font-weight="bold" fill="#a16207">Capa de datos</text>
+<rect x="1160" y="120" width="300" height="900" rx="14" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<text x="1176" y="148" font-size="16" font-weight="bold" fill="#15803d">Servicios externos</text>
+<text x="38" y="205.0" font-size="12" font-weight="bold" fill="#64748b" text-anchor="middle" transform="rotate(-90 38 205.0)">CAPA DE PRESENTACIÓN (FRONTEND)</text>
+<text x="38" y="560.0" font-size="12" font-weight="bold" fill="#64748b" text-anchor="middle" transform="rotate(-90 38 560.0)">CAPA DE LÓGICA (BACKEND)</text>
+<text x="38" y="925.0" font-size="12" font-weight="bold" fill="#64748b" text-anchor="middle" transform="rotate(-90 38 925.0)">CAPA DE DATOS</text>
+<rect x="90" y="175" width="300" height="95" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+<text x="240.0" y="199" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Plantillas HTML</text>
+<text x="240.0" y="221" text-anchor="middle" font-size="12" fill="#334155">Páginas generadas por Django</text>
+<text x="240.0" y="239" text-anchor="middle" font-size="12" fill="#334155">base.html + 20 pantallas</text>
+<rect x="420" y="175" width="300" height="95" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+<text x="570.0" y="199" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">CSS</text>
+<text x="570.0" y="221" text-anchor="middle" font-size="12" fill="#334155">electrox.css (diseño adaptable)</text>
+<text x="570.0" y="239" text-anchor="middle" font-size="12" fill="#334155">admin_electrox.css</text>
+<rect x="750" y="175" width="300" height="95" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+<text x="900.0" y="199" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">JavaScript</text>
+<text x="900.0" y="221" text-anchor="middle" font-size="12" fill="#334155">electrox.js: reproductor,</text>
+<text x="900.0" y="239" text-anchor="middle" font-size="12" fill="#334155">menú móvil y mensajes</text>
+<rect x="90" y="420" width="220" height="110" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="200.0" y="444" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Rutas (urls.py)</text>
+<text x="200.0" y="466" text-anchor="middle" font-size="12" fill="#334155">ElectroX/urls.py</text>
+<text x="200.0" y="484" text-anchor="middle" font-size="12" fill="#334155">tienda/urls.py</text>
+<text x="200.0" y="502" text-anchor="middle" font-size="12" fill="#334155">cuentas/urls.py</text>
+<rect x="340" y="420" width="220" height="110" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="450.0" y="444" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Middleware</text>
+<text x="450.0" y="466" text-anchor="middle" font-size="12" fill="#334155">Seguridad, sesiones,</text>
+<text x="450.0" y="484" text-anchor="middle" font-size="12" fill="#334155">CSRF, autenticación,</text>
+<text x="450.0" y="502" text-anchor="middle" font-size="12" fill="#334155">mensajes</text>
+<rect x="590" y="420" width="460" height="110" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="820.0" y="444" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Vistas (lógica de cada pantalla)</text>
+<text x="820.0" y="466" text-anchor="middle" font-size="12" fill="#334155">tienda/views/: catálogo, carrito, biblioteca,</text>
+<text x="820.0" y="484" text-anchor="middle" font-size="12" fill="#334155">reseñas, pedidos, administrador</text>
+<text x="820.0" y="502" text-anchor="middle" font-size="12" fill="#334155">cuentas/views.py · Panel admin de Django</text>
+<rect x="90" y="590" width="300" height="140" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="240.0" y="614" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Plantillas (Template)</text>
+<text x="240.0" y="636" text-anchor="middle" font-size="12" fill="#334155">templates/ y app/templates/</text>
+<text x="240.0" y="654" text-anchor="middle" font-size="12" fill="#334155">Filtros propios (pesos, estrellas)</text>
+<text x="240.0" y="672" text-anchor="middle" font-size="12" fill="#334155">Context processor del carrito</text>
+<rect x="420" y="590" width="300" height="140" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="570.0" y="614" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Modelos (Model) – ORM</text>
+<text x="570.0" y="636" text-anchor="middle" font-size="12" fill="#334155">tienda/models.py: Cancion, Pedido,</text>
+<text x="570.0" y="654" text-anchor="middle" font-size="12" fill="#334155">DetallePedido, Cupon, Playlist,</text>
+<text x="570.0" y="672" text-anchor="middle" font-size="12" fill="#334155">Favorito, Resena · reglas de negocio</text>
+<rect x="750" y="590" width="300" height="140" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="900.0" y="614" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Comandos y pruebas</text>
+<text x="900.0" y="636" text-anchor="middle" font-size="12" fill="#334155">cargar_datos_demo, cargar_techno,</text>
+<text x="900.0" y="654" text-anchor="middle" font-size="12" fill="#334155">probar_correo (manage.py)</text>
+<text x="900.0" y="672" text-anchor="middle" font-size="12" fill="#334155">tienda/tests.py: 60 pruebas</text>
+<rect x="90" y="885" width="360" height="115" rx="8" fill="#ffffff" stroke="#a16207" stroke-width="1.5"/>
+<text x="270.0" y="909" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">MySQL 8.4 (Laragon)</text>
+<text x="270.0" y="931" text-anchor="middle" font-size="12" fill="#334155">Base de datos ElectroX</text>
+<text x="270.0" y="949" text-anchor="middle" font-size="12" fill="#334155">9 tablas del negocio + tablas de Django</text>
+<text x="270.0" y="967" text-anchor="middle" font-size="12" fill="#334155">Conector: PyMySQL</text>
+<rect x="480" y="885" width="270" height="115" rx="8" fill="#ffffff" stroke="#a16207" stroke-width="1.5"/>
+<text x="615.0" y="909" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Carpeta media/ (pública)</text>
+<text x="615.0" y="931" text-anchor="middle" font-size="12" fill="#334155">Portadas y muestras</text>
+<text x="615.0" y="949" text-anchor="middle" font-size="12" fill="#334155">subidas por el admin</text>
+<rect x="780" y="885" width="270" height="115" rx="8" fill="#ffffff" stroke="#a16207" stroke-width="1.5"/>
+<text x="915.0" y="909" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Carpeta privado/</text>
+<text x="915.0" y="931" text-anchor="middle" font-size="12" fill="#334155">Canciones completas</text>
+<text x="915.0" y="949" text-anchor="middle" font-size="12" fill="#334155">Solo se entregan a quien</text>
+<text x="915.0" y="967" text-anchor="middle" font-size="12" fill="#334155">las compró</text>
+<rect x="1185" y="175" width="250" height="115" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1310.0" y="199" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Servidores de Apple</text>
+<text x="1310.0" y="221" text-anchor="middle" font-size="12" fill="#334155">Muestras oficiales de 30 s</text>
+<text x="1310.0" y="239" text-anchor="middle" font-size="12" fill="#334155">y portadas (HTTPS)</text>
+<text x="1310.0" y="257" text-anchor="middle" font-size="12" fill="#334155">canciones de techno</text>
+<rect x="1185" y="590" width="250" height="140" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1310.0" y="614" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">iTunes Search API</text>
+<text x="1310.0" y="636" text-anchor="middle" font-size="12" fill="#334155">Consulta de datos, portada</text>
+<text x="1310.0" y="654" text-anchor="middle" font-size="12" fill="#334155">y muestra de canciones</text>
+<text x="1310.0" y="672" text-anchor="middle" font-size="12" fill="#334155">reales (comando</text>
+<text x="1310.0" y="690" text-anchor="middle" font-size="12" fill="#334155">cargar_techno)</text>
+<rect x="1185" y="420" width="250" height="110" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1310.0" y="444" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">Gmail SMTP</text>
+<text x="1310.0" y="466" text-anchor="middle" font-size="12" fill="#334155">smtp.gmail.com:587 (TLS)</text>
+<text x="1310.0" y="484" text-anchor="middle" font-size="12" fill="#334155">Correo para recuperar</text>
+<text x="1310.0" y="502" text-anchor="middle" font-size="12" fill="#334155">la contraseña</text>
+<rect x="1185" y="885" width="250" height="115" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+<text x="1310.0" y="909" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f2333">GitHub</text>
+<text x="1310.0" y="931" text-anchor="middle" font-size="12" fill="#334155">Repositorio del código</text>
+<text x="1310.0" y="949" text-anchor="middle" font-size="12" fill="#334155">fuente (Git)</text>
+<path d="M300,290 L300,420" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="308" y="340" text-anchor="start" font-size="12" font-style="italic" fill="#334155">HTTP GET / POST</text>
+<path d="M90,660 L74,660 L74,290" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="82" y="340" text-anchor="start" font-size="12" font-style="italic" fill="#334155">Respuesta HTML</text>
+<path d="M310,475 L340,475" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)"/>
+<path d="M560,475 L590,475" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)"/>
+<path d="M700,530 L700,562 L570,562 L570,590" fill="none" stroke="#334155" stroke-width="1.8" marker-start="url(#p)" marker-end="url(#p)"/>
+<text x="708" y="556" text-anchor="start" font-size="12" font-style="italic" fill="#334155">consulta / guarda</text>
+<path d="M640,530 L640,545 L240,545 L240,590" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="420" y="540" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">renderiza</text>
+<path d="M570,730 L570,790 L270,790 L270,885" fill="none" stroke="#334155" stroke-width="1.8" marker-start="url(#p)" marker-end="url(#p)"/>
+<text x="420" y="783" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">SQL (ORM + PyMySQL)</text>
+<path d="M1050,505 L1066,505 L1066,940 L1050,940" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)" stroke-dasharray="6,4"/>
+<text x="1058" y="800" text-anchor="end" font-size="12" font-style="italic" fill="#334155">FileResponse (verifica la compra)</text>
+<path d="M1050,475 L1185,475" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="1118" y="468" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">SMTP</text>
+<path d="M1050,660 L1185,660" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#p)"/>
+<text x="1118" y="653" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">HTTPS</text>
+<path d="M1050,232 L1185,232" fill="none" stroke="#334155" stroke-width="1.8" marker-start="url(#p)"/>
+<text x="1118" y="225" text-anchor="middle" font-size="12" font-style="italic" fill="#334155">HTTPS</text>
+<text x="60" y="1058" font-size="12" fill="#475569">Flecha punteada: entrega de archivos privados. Las portadas y muestras de media/ se cargan con la dirección /media/; las muestras de Apple las reproduce el navegador directamente.</text>
+</svg>

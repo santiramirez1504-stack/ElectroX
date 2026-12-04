@@ -391,7 +391,7 @@ class CP020RendimientoCatalogoTest(LiveServerTestCase):
         ])
 
     def test_cp020_a_un_usuario_con_1000_canciones(self):
-        """CP-020 a: con 1000 canciones el catálogo carga en menos de 3 s y con una sola consulta"""
+        """CP-020 a: con 1000 canciones el catálogo carga en menos de 3 s y con pocas consultas"""
         with CaptureQueriesContext(connection) as consultas:
             inicio = time.perf_counter()
             respuesta = self.client.get(reverse('lista_canciones'))
@@ -460,7 +460,7 @@ def crear_cancion_prueba(titulo, artista, genero='House', precio='4000.00', disp
 
 
 class RegistroDeUsuarioTest(TestCase):
-    """RF Registro: un visitante crea su cuenta y queda con la sesión iniciada."""
+    """CP-001/CP-002 | RF-01 Registro: un visitante crea su cuenta y queda con la sesión iniciada."""
 
     def datos(self, **cambios):
         datos = {
@@ -471,6 +471,7 @@ class RegistroDeUsuarioTest(TestCase):
         return datos
 
     def test_registro_exitoso(self):
+        """CP-001: registro exitoso de un cliente nuevo"""
         respuesta = self.client.post(reverse('registro'), self.datos(), follow=True)
 
         self.assertRedirects(respuesta, reverse('inicio'))
@@ -481,6 +482,7 @@ class RegistroDeUsuarioTest(TestCase):
         print(f'\n  [Registro] usuario "{usuario.username}" creado y con sesión iniciada')
 
     def test_registro_con_datos_invalidos(self):
+        """CP-002: registro rechazado con correo repetido y contraseñas distintas"""
         User.objects.create_user('otro', 'maria@correo.com', 'Otra12345!')
         respuesta = self.client.post(reverse('registro'), self.datos(password2='Diferente2026'))
 
@@ -491,12 +493,13 @@ class RegistroDeUsuarioTest(TestCase):
 
 
 class InicioYCierreDeSesionTest(TestCase):
-    """RF Login: iniciar sesión con datos correctos/incorrectos y cerrar sesión."""
+    """CP-004/CP-005 | RF-02 Login: iniciar sesión con datos correctos/incorrectos y cerrar sesión."""
 
     def setUp(self):
         User.objects.create_user('cliente', password='Cliente12345')
 
     def test_login_correcto_y_logout(self):
+        """CP-004: inicio y cierre de sesión con datos correctos"""
         respuesta = self.client.post(reverse('login'), {'username': 'cliente', 'password': 'Cliente12345'})
         self.assertRedirects(respuesta, reverse('inicio'))
         self.assertIn('_auth_user_id', self.client.session)
@@ -507,6 +510,7 @@ class InicioYCierreDeSesionTest(TestCase):
         print('\n  [Login] credenciales correctas -> inicio | logout -> sesión cerrada')
 
     def test_login_incorrecto(self):
+        """CP-005: inicio de sesión con contraseña incorrecta"""
         respuesta = self.client.post(reverse('login'), {'username': 'cliente', 'password': 'mala'})
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, 'Usuario o contraseña incorrectos')
@@ -515,7 +519,7 @@ class InicioYCierreDeSesionTest(TestCase):
 
 
 class BusquedaYFiltroTest(TestCase):
-    """RF Búsqueda: buscar por texto y filtrar por género."""
+    """CP-008 | RF-03 Búsqueda: buscar por texto y filtrar por género."""
 
     def setUp(self):
         crear_cancion_prueba('Levels', 'Avicii', genero='Progressive House')
@@ -523,25 +527,28 @@ class BusquedaYFiltroTest(TestCase):
         crear_cancion_prueba('Opus', 'Eric Prydz', genero='Progressive House')
 
     def test_buscar_por_artista(self):
+        """CP-008 a: buscar canciones por artista"""
         respuesta = self.client.get(reverse('lista_canciones'), {'q': 'avicii'})
         titulos = [c.titulo for c in respuesta.context['canciones']]
         self.assertEqual(titulos, ['Levels'])
         print(f'\n  [Búsqueda] q="avicii" -> {titulos}')
 
     def test_filtrar_por_genero(self):
+        """CP-008 b: filtrar el catálogo por género"""
         respuesta = self.client.get(reverse('lista_canciones'), {'genero': 'Progressive House'})
         titulos = sorted(c.titulo for c in respuesta.context['canciones'])
         self.assertEqual(titulos, ['Levels', 'Opus'])
         print(f'\n  [Búsqueda] género="Progressive House" -> {titulos}')
 
     def test_busqueda_sin_resultados(self):
+        """CP-008 c: búsqueda sin resultados muestra el mensaje"""
         respuesta = self.client.get(reverse('lista_canciones'), {'q': 'zzzz'})
         self.assertContains(respuesta, 'No encontramos canciones con esos filtros.')
         print('\n  [Búsqueda] q="zzzz" -> mensaje de sin resultados')
 
 
 class CarritoCompletoTest(TestCase):
-    """RF Carrito: ver, quitar, pagar y ver la biblioteca."""
+    """CP-009 a CP-011 | RF-05/RF-06 Carrito: ver, quitar, pagar y ver la biblioteca."""
 
     def setUp(self):
         self.usuario = User.objects.create_user('cliente', password='Cliente12345')
@@ -553,6 +560,7 @@ class CarritoCompletoTest(TestCase):
         self.carrito = Pedido.objects.get(usuario=self.usuario, estado=Pedido.Estado.PENDIENTE)
 
     def test_ver_carrito(self):
+        """CP-010 c: ver el carrito con sus canciones y el total"""
         respuesta = self.client.get(reverse('ver_carrito'))
         self.assertContains(respuesta, 'Levels')
         self.assertContains(respuesta, 'Clarity')
@@ -560,12 +568,14 @@ class CarritoCompletoTest(TestCase):
         print(f'\n  [Carrito] 2 canciones | total={self.carrito.total}')
 
     def test_no_agregar_dos_veces(self):
+        """CP-009 b: una canción no se agrega dos veces al carrito"""
         respuesta = self.client.post(reverse('crear_pedido', args=[self.levels.id]), follow=True)
         self.assertEqual(self.carrito.detalles.count(), 2)
         self.assertContains(respuesta, 'ya está en tu carrito')
         print('\n  [Carrito] agregar repetida -> no se duplica')
 
     def test_quitar_del_carrito(self):
+        """CP-010 d: quitar una canción del carrito recalcula el total"""
         detalle = self.carrito.detalles.get(cancion=self.levels)
         self.client.post(reverse('quitar_del_carrito', args=[detalle.id]))
         self.carrito.refresh_from_db()
@@ -574,6 +584,7 @@ class CarritoCompletoTest(TestCase):
         print(f'\n  [Carrito] quitar Levels -> total={self.carrito.total}')
 
     def test_pagar_y_biblioteca(self):
+        """CP-011 a: pagar el carrito, las canciones pasan a la biblioteca y no se recompran"""
         respuesta = self.client.post(reverse('pagar_carrito'), follow=True)
         self.carrito.refresh_from_db()
         self.assertEqual(self.carrito.estado, Pedido.Estado.PAGADO)
@@ -589,6 +600,7 @@ class CarritoCompletoTest(TestCase):
         print(f'\n  [Pago] pedido #{self.carrito.id} -> PAGADO | biblioteca=2 canciones | recompra bloqueada')
 
     def test_no_pagar_con_cancion_retirada(self):
+        """CP-011 b: no se paga un carrito con una canción retirada"""
         self.clarity.disponible = False
         self.clarity.save()
         respuesta = self.client.post(reverse('pagar_carrito'), follow=True)
@@ -598,11 +610,13 @@ class CarritoCompletoTest(TestCase):
         print('\n  [Pago] canción retirada en el carrito -> pago rechazado')
 
     def test_agregar_con_get_no_permitido(self):
+        """CP-009 c: agregar al carrito solo se permite por POST (protección CSRF)"""
         respuesta = self.client.get(reverse('crear_pedido', args=[self.levels.id]))
         self.assertEqual(respuesta.status_code, 405)
         print('\n  [Seguridad] agregar al carrito con GET -> 405 (solo POST con CSRF)')
 
     def test_vaciar_carrito(self):
+        """CP-010 e: vaciar el carrito"""
         self.client.post(reverse('vaciar_carrito'))
         self.carrito.refresh_from_db()
         self.assertEqual(self.carrito.detalles.count(), 0)
@@ -620,7 +634,7 @@ CARPETA_PRUEBAS = tempfile.mkdtemp(prefix='electrox_pruebas_')
     ARCHIVOS_PRIVADOS_ROOT=os.path.join(CARPETA_PRUEBAS, 'privado'),
 )
 class MultimediaTest(TestCase):
-    """RF Streaming: muestra pública, canción completa solo para quien la compró."""
+    """CP-012/CP-013 | RF-07 Streaming: muestra pública, canción completa solo para quien la compró."""
 
     @classmethod
     def tearDownClass(cls):
@@ -639,6 +653,7 @@ class MultimediaTest(TestCase):
         pedido.pagar()
 
     def test_archivo_completo_esta_en_carpeta_privada(self):
+        """CP-013 b: la canción completa está en la carpeta privada"""
         ruta = self.cancion.archivo.path
         self.assertTrue(ruta.startswith(os.path.join(CARPETA_PRUEBAS, 'privado')))
         # Su "URL" es una ruta solo para administradores, no un archivo de /media/
@@ -654,6 +669,7 @@ class MultimediaTest(TestCase):
         print(f'\n  [Streaming] canción completa fuera de /media/ | cliente 302 | admin 200 | ruta "../" bloqueada')
 
     def test_ficha_muestra_reproductor_de_muestra(self):
+        """CP-021 a: la ficha muestra la muestra pública y no la canción completa"""
         respuesta = self.client.get(reverse('detalle_cancion', args=[self.cancion.id]))
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, self.cancion.muestra.url)
@@ -661,6 +677,7 @@ class MultimediaTest(TestCase):
         print('\n  [Streaming] visitante ve la ficha con la muestra, no la canción completa')
 
     def test_dueno_escucha_y_descarga(self):
+        """CP-013 a: el comprador escucha y descarga su canción"""
         self.client.login(username='dueno', password='Clave12345')
         escuchar = self.client.get(reverse('escuchar_cancion', args=[self.cancion.id]))
         descargar = self.client.get(reverse('descargar_cancion', args=[self.cancion.id]))
@@ -671,6 +688,7 @@ class MultimediaTest(TestCase):
         print(f'\n  [Streaming] dueño -> escuchar 200 | descargar: {descargar["Content-Disposition"]}')
 
     def test_quien_no_compro_no_puede_descargar(self):
+        """CP-012: descarga de una canción no comprada"""
         self.client.login(username='otro', password='Clave12345')
         respuesta = self.client.get(reverse('descargar_cancion', args=[self.cancion.id]))
         self.assertEqual(respuesta.status_code, 404)
@@ -681,9 +699,10 @@ class MultimediaTest(TestCase):
 
 
 class DetalleCancionTest(TestCase):
-    """Ficha de canción: datos y canciones relacionadas; las retiradas no se muestran."""
+    """CP-021 | RF-10 Ficha de canción: datos y canciones relacionadas; las retiradas no se muestran."""
 
     def test_ficha_y_relacionadas(self):
+        """CP-021 b: ficha de canción con canciones relacionadas"""
         levels = crear_cancion_prueba('Levels', 'Avicii', genero='Progressive House')
         crear_cancion_prueba('Wake Me Up', 'Avicii', genero='Pop')
         crear_cancion_prueba('Clarity', 'Zedd', genero='Electro House')
@@ -693,6 +712,7 @@ class DetalleCancionTest(TestCase):
         print(f'\n  [Ficha] Levels -> relacionadas={relacionadas}')
 
     def test_cancion_retirada_da_404(self):
+        """CP-021 d: una canción retirada no se muestra al público"""
         retirada = crear_cancion_prueba('Retirada', 'X', disponible=False)
         respuesta = self.client.get(reverse('detalle_cancion', args=[retirada.id]))
         self.assertEqual(respuesta.status_code, 404)
@@ -700,7 +720,7 @@ class DetalleCancionTest(TestCase):
 
 
 class PlaylistTest(TestCase):
-    """RF Playlists: crear, agregar solo canciones compradas, quitar y eliminar."""
+    """CP-017 | RF-12 Playlists: crear, agregar solo canciones compradas, quitar y eliminar."""
 
     def setUp(self):
         self.usuario = User.objects.create_user('cliente', password='Cliente12345')
@@ -715,6 +735,7 @@ class PlaylistTest(TestCase):
         return self.client.post(reverse('mis_playlists'), {'nombre': nombre, 'descripcion': ''})
 
     def test_crear_agregar_quitar_eliminar(self):
+        """CP-017 a: crear playlist, agregar, quitar y eliminar"""
         self.crear_playlist()
         playlist = Playlist.objects.get(usuario=self.usuario)
 
@@ -729,6 +750,7 @@ class PlaylistTest(TestCase):
         print('\n  [Playlist] crear -> agregar -> quitar -> eliminar OK')
 
     def test_no_agregar_cancion_no_comprada(self):
+        """CP-017 b: no se agrega a una playlist una canción no comprada"""
         self.crear_playlist()
         playlist = Playlist.objects.get(usuario=self.usuario)
         respuesta = self.client.post(
@@ -740,6 +762,7 @@ class PlaylistTest(TestCase):
         print('\n  [Playlist] canción no comprada -> rechazada')
 
     def test_nombre_repetido_y_playlist_ajena(self):
+        """CP-017 c: nombre repetido rechazado y playlist ajena protegida"""
         self.crear_playlist()
         respuesta = self.crear_playlist('para ENTRENAR')
         self.assertContains(respuesta, 'Ya tienes una playlist con ese nombre.')
@@ -750,7 +773,7 @@ class PlaylistTest(TestCase):
 
 
 class PerfilYContrasenaTest(TestCase):
-    """RF Perfil: editar datos, cambiar contraseña y recuperar contraseña por correo."""
+    """CP-003/CP-006 | RF-17 Perfil: editar datos, cambiar contraseña y recuperar contraseña por correo."""
 
     def setUp(self):
         self.usuario = User.objects.create_user(
@@ -758,6 +781,7 @@ class PerfilYContrasenaTest(TestCase):
         )
 
     def test_editar_perfil(self):
+        """CP-003 a: el cliente edita su nombre y correo"""
         self.client.login(username='cliente', password='Cliente12345')
         self.client.post(reverse('perfil'), {'first_name': 'Camila', 'last_name': 'Rojas', 'email': 'camila@correo.com'})
         self.usuario.refresh_from_db()
@@ -765,6 +789,7 @@ class PerfilYContrasenaTest(TestCase):
         print(f'\n  [Perfil] datos actualizados -> {self.usuario.first_name} {self.usuario.last_name}')
 
     def test_cambiar_contrasena(self):
+        """CP-003 b: el cliente cambia su contraseña"""
         self.client.login(username='cliente', password='Cliente12345')
         respuesta = self.client.post(reverse('cambiar_clave'), {
             'old_password': 'Cliente12345', 'new_password1': 'NuevaClave2026', 'new_password2': 'NuevaClave2026',
@@ -775,6 +800,7 @@ class PerfilYContrasenaTest(TestCase):
         print('\n  [Contraseña] cambio con la clave actual correcta -> OK')
 
     def test_recuperar_contrasena_por_correo(self):
+        """CP-006: recuperar la contraseña con el enlace enviado al correo"""
         respuesta = self.client.post(reverse('password_reset'), {'email': 'cliente@correo.com'})
         self.assertRedirects(respuesta, reverse('password_reset_done'))
         self.assertEqual(len(mail.outbox), 1)
@@ -792,9 +818,10 @@ class PerfilYContrasenaTest(TestCase):
 
 
 class PanelVentasTest(TestCase):
-    """RF Panel de ventas: solo administradores; indicadores correctos."""
+    """CP-019 | RF-18 Panel de ventas: solo administradores; indicadores correctos."""
 
     def test_panel(self):
+        """CP-019 b: panel de ventas solo para el administrador, con indicadores correctos"""
         cliente = User.objects.create_user('cliente', password='Cliente12345')
         User.objects.create_superuser('admin', 'admin@electrox.com', 'Admin12345')
         pedido = Pedido.objects.create(usuario=cliente)
@@ -819,7 +846,7 @@ class PanelVentasTest(TestCase):
 
 
 class AdminCompletoTest(TestCase):
-    """RF Panel de administración: todas las pantallas abren y las reglas se cumplen."""
+    """CP-015 | RF-09/RF-18 Panel de administración: todas las pantallas abren y las reglas se cumplen."""
 
     def setUp(self):
         self.admin = User.objects.create_superuser('admin', 'admin@electrox.com', 'Admin12345')
@@ -833,7 +860,7 @@ class AdminCompletoTest(TestCase):
         self.client.login(username='admin', password='Admin12345')
 
     def test_todas_las_pantallas_abren(self):
-        """Lista, formulario de alta y de edición de cada modelo responden 200."""
+        """CP-015 e: todas las pantallas del administrador abren"""
         objetos = {
             'tienda_cancion': self.levels, 'tienda_pedido': self.pedido,
             'tienda_detallepedido': self.detalle, 'tienda_playlist': self.playlist,
@@ -853,7 +880,7 @@ class AdminCompletoTest(TestCase):
         print('\n  [Admin] 15 pantallas + portada + autocompletar -> 200')
 
     def test_agregar_cancion_al_pedido_recalcula_total(self):
-        """Desde el pedido se agrega Clarity con precio vacío: toma $4.000 y el total queda en $7.500."""
+        """CP-015 f: agregar una canción a un pedido desde el admin recalcula el total"""
         respuesta = self.client.post(reverse('admin:tienda_pedido_change', args=[self.pedido.id]), {
             'estado': 'PENDIENTE',
             'detalles-TOTAL_FORMS': '2', 'detalles-INITIAL_FORMS': '1',
@@ -869,18 +896,21 @@ class AdminCompletoTest(TestCase):
         print(f'\n  [Admin] canción agregada desde el pedido -> total={self.pedido.total}')
 
     def test_detalle_sin_cancion_muestra_error_y_no_falla(self):
+        """CP-015 g: guardar un detalle sin canción muestra el error sin fallar"""
         respuesta = self.client.post(reverse('admin:tienda_detallepedido_add'), {'pedido': self.pedido.id})
         self.assertEqual(respuesta.status_code, 200)        # Antes: error 500
         self.assertContains(respuesta, 'Este campo es obligatorio')
         print('\n  [Admin] detalle sin canción -> mensaje de campo obligatorio (sin error 500)')
 
     def test_borrar_detalle_recalcula_total(self):
+        """CP-015 h: borrar un detalle recalcula el total del pedido"""
         self.client.post(reverse('admin:tienda_detallepedido_delete', args=[self.detalle.id]), {'post': 'yes'})
         self.pedido.refresh_from_db()
         self.assertEqual(self.pedido.total, Decimal('0'))
         print('\n  [Admin] borrar el detalle -> total del pedido $0')
 
     def test_acciones_marcar_pagado_y_cancelado(self):
+        """CP-015 i: acciones masivas de pagar y cancelar pedidos"""
         vacio = Pedido.objects.create(usuario=self.admin)
         url = reverse('admin:tienda_pedido_changelist')
         respuesta = self.client.post(url, {
@@ -898,6 +928,7 @@ class AdminCompletoTest(TestCase):
         print('\n  [Admin] acción pagar (vacío rechazado) y acción cancelar -> OK')
 
     def test_total_no_se_edita_a_mano(self):
+        """CP-015 j: el total del pedido no se puede editar a mano"""
         self.client.post(reverse('admin:tienda_pedido_change', args=[self.pedido.id]), {
             'estado': 'PENDIENTE', 'total': '1.00',
             'detalles-TOTAL_FORMS': '1', 'detalles-INITIAL_FORMS': '1',
@@ -915,7 +946,7 @@ class AdminCompletoTest(TestCase):
 # y canciones con portada/muestra externa (techno real de iTunes).
 # =====================================================================
 class CuponesTest(TestCase):
-    """RF Cupones: aplicar, rechazar inválidos y volver a validar al pagar."""
+    """CP-016 | RF-15 Cupones: aplicar, rechazar inválidos y volver a validar al pagar."""
 
     def setUp(self):
         self.usuario = User.objects.create_user('cliente', password='Cliente12345')
@@ -928,6 +959,7 @@ class CuponesTest(TestCase):
         Cupon.objects.create(codigo='APAGADO', porcentaje=50, activo=False)
 
     def test_aplicar_cupon_y_pagar(self):
+        """CP-016 a: aplicar un cupón válido y pagar con descuento"""
         respuesta = self.client.post(reverse('aplicar_cupon'), {'codigo': 'techno20'}, follow=True)
         self.carrito.refresh_from_db()
         self.assertEqual((self.carrito.subtotal, self.carrito.descuento, self.carrito.total),
@@ -942,6 +974,7 @@ class CuponesTest(TestCase):
         print(f'\n  [Cupón] TECHNO20 -> subtotal $4.800 - descuento $960 = total ${self.carrito.total:.0f} | pagado')
 
     def test_cupones_invalidos(self):
+        """CP-016 b: cupones inexistente, vencido e inactivo son rechazados"""
         for codigo, mensaje in [('NOEXISTE', 'no existe'), ('VENCIDO5', 'ya venció'), ('APAGADO', 'no está activo')]:
             respuesta = self.client.post(reverse('aplicar_cupon'), {'codigo': codigo}, follow=True)
             self.assertContains(respuesta, mensaje)
@@ -950,6 +983,7 @@ class CuponesTest(TestCase):
         print('\n  [Cupón] inexistente / vencido / inactivo -> rechazados')
 
     def test_limite_de_usos_y_revalidacion_al_pagar(self):
+        """CP-016 c: el cupón se revalida al pagar (límite de usos)"""
         cupon = Cupon.objects.create(codigo='UNICO', porcentaje=10, usos_maximos=1)
         self.client.post(reverse('aplicar_cupon'), {'codigo': 'UNICO'})
         # Mientras tanto otro cliente gasta el único uso
@@ -968,7 +1002,7 @@ class CuponesTest(TestCase):
 
 
 class FacturaTest(TestCase):
-    """RF Factura: solo pedidos pagados y solo su dueño (o el administrador)."""
+    """CP-019 | RF-16 Factura: solo pedidos pagados y solo su dueño (o el administrador)."""
 
     def setUp(self):
         self.ana = User.objects.create_user('ana', password='Clave12345', first_name='Ana')
@@ -978,6 +1012,7 @@ class FacturaTest(TestCase):
         self.pedido.pagar()
 
     def test_factura(self):
+        """CP-019 a: factura solo para pedidos pagados de su dueño o del administrador"""
         self.client.login(username='ana', password='Clave12345')
         respuesta = self.client.get(reverse('factura', args=[self.pedido.id]))
         self.assertEqual(respuesta.status_code, 200)
@@ -1000,9 +1035,10 @@ class FacturaTest(TestCase):
 
 
 class FavoritosTest(TestCase):
-    """RF Favoritos: el botón ♥ agrega y quita; la lista es personal."""
+    """CP-018 | RF-13 Favoritos: el botón ♥ agrega y quita; la lista es personal."""
 
     def test_alternar_favorito(self):
+        """CP-018 a: marcar y desmarcar favoritos"""
         usuario = User.objects.create_user('cliente', password='Cliente12345')
         cancion = crear_cancion_prueba('Grey', 'Kölsch')
         self.client.login(username='cliente', password='Cliente12345')
@@ -1023,7 +1059,7 @@ class FavoritosTest(TestCase):
 
 
 class ResenasTest(TestCase):
-    """RF Reseñas: solo quien compró califica; una por usuario (se edita); promedio en el catálogo."""
+    """CP-018 | RF-14 Reseñas: solo quien compró califica; una por usuario (se edita); promedio en el catálogo."""
 
     def setUp(self):
         self.cancion = crear_cancion_prueba('The Bells', 'Jeff Mills', genero='Techno')
@@ -1034,6 +1070,7 @@ class ResenasTest(TestCase):
         pedido.pagar()
 
     def test_comprador_resena_y_edita(self):
+        """CP-018 b: el comprador califica y edita su reseña"""
         self.client.login(username='ana', password='Clave12345')
         url = reverse('guardar_resena', args=[self.cancion.id])
         self.client.post(url, {'calificacion': '4', 'comentario': 'Un clásico'})
@@ -1047,6 +1084,7 @@ class ResenasTest(TestCase):
         print('\n  [Reseñas] comprador califica 4★ y la edita a 5★ -> una sola reseña, promedio 5')
 
     def test_no_comprador_no_puede_resenar(self):
+        """CP-018 c: quien no compró no puede calificar"""
         self.client.login(username='luis', password='Clave12345')
         respuesta = self.client.post(reverse('guardar_resena', args=[self.cancion.id]),
                                      {'calificacion': '1', 'comentario': 'Spam'}, follow=True)
@@ -1055,6 +1093,7 @@ class ResenasTest(TestCase):
         print('\n  [Reseñas] usuario que no compró -> rechazado')
 
     def test_calificacion_fuera_de_rango(self):
+        """CP-018 d: calificación fuera del rango 1 a 5 es rechazada"""
         self.client.login(username='ana', password='Clave12345')
         self.client.post(reverse('guardar_resena', args=[self.cancion.id]), {'calificacion': '9'})
         self.assertFalse(Resena.objects.exists())
@@ -1062,7 +1101,7 @@ class ResenasTest(TestCase):
 
 
 class CatalogoAvanzadoTest(TestCase):
-    """RF Catálogo: ordenar, filtrar por precio y página de artista."""
+    """CP-008/CP-021 | RF-03/RF-10 Catálogo: ordenar, filtrar por precio y página de artista."""
 
     def setUp(self):
         self.barata = crear_cancion_prueba('Barata', 'Amelie Lens', genero='Techno', precio='3000.00')
@@ -1074,6 +1113,7 @@ class CatalogoAvanzadoTest(TestCase):
         return [c.titulo for c in respuesta.context['canciones']]
 
     def test_orden_y_precio(self):
+        """CP-008 d: ordenar por precio y filtrar por rango de precio"""
         self.assertEqual(self.titulos(orden='precio_asc'), ['Barata', 'Media', 'Cara'])
         self.assertEqual(self.titulos(orden='precio_desc'), ['Cara', 'Media', 'Barata'])
         self.assertEqual(self.titulos(precio_min='3500', precio_max='4500'), ['Media'])
@@ -1082,6 +1122,7 @@ class CatalogoAvanzadoTest(TestCase):
         print('\n  [Catálogo] precio ↑ / precio ↓ / rango $3.500-$4.500 / valores inválidos ignorados')
 
     def test_orden_mas_vendidas(self):
+        """CP-008 e: ordenar por más vendidas"""
         pedido = Pedido.objects.create(usuario=User.objects.create_user('ana'))
         DetallePedido.objects.create(pedido=pedido, cancion=self.cara)
         pedido.pagar()
@@ -1089,6 +1130,7 @@ class CatalogoAvanzadoTest(TestCase):
         print('\n  [Catálogo] orden "más vendidas" -> Cara primero')
 
     def test_pagina_de_artista(self):
+        """CP-021 c: página de artista"""
         respuesta = self.client.get(reverse('artista', args=['amelie lens']))
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta.context['nombre'], 'Amelie Lens')
@@ -1098,9 +1140,10 @@ class CatalogoAvanzadoTest(TestCase):
 
 
 class PortadaYMuestraExternaTest(TestCase):
-    """Canciones reales: portada y muestra oficial por URL (iTunes); botón ▶ en las tarjetas."""
+    """CP-021 | RF-04 Canciones reales: portada y muestra oficial por URL (iTunes); botón ▶ en las tarjetas."""
 
     def test_urls_externas(self):
+        """CP-021 e: portada y muestra oficial externa (iTunes) en el catálogo"""
         cancion = crear_cancion_prueba('Selected', 'Charlotte de Witte', genero='Techno')
         cancion.portada_url = 'https://is1-ssl.mzstatic.com/image/thumb/portada/600x600bb.jpg'
         cancion.muestra_url = 'https://audio-ssl.itunes.apple.com/itunes-assets/muestra.m4a'
@@ -1117,6 +1160,7 @@ class PortadaYMuestraExternaTest(TestCase):
         print('\n  [Techno real] portada y muestra externas en la tarjeta (botón ▶ con data-audio)')
 
     def test_paginas_nuevas_abren(self):
+        """CP-021 f: inicio con canción destacada, explorar y ayuda abren"""
         crear_cancion_prueba('Selected', 'Charlotte de Witte', genero='Techno').__class__.objects.update(destacada=True)
         for url in (reverse('inicio'), reverse('explorar'), reverse('ayuda')):
             self.assertEqual(self.client.get(url).status_code, 200, url)

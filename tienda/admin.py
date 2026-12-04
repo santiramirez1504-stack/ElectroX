@@ -62,7 +62,7 @@ class CancionAdmin(admin.ModelAdmin):
         # MISMA consulta, para mostrarlo en la columna "Ventas" y poder ordenar.
         return super().get_queryset(request).annotate(
             ventas_pagadas=Count('ventas', filter=Q(ventas__pedido__estado=Pedido.Estado.PAGADO))
-        )
+        ).order_by('artista', 'titulo')   # Orden fijo: la paginación del admin lo necesita
 
     @admin.display(description='Ventas', ordering='ventas_pagadas')
     def num_ventas(self, cancion):
