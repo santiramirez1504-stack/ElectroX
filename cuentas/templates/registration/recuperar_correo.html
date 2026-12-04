@@ -1,0 +1,42 @@
+{% comment %}
+ Versión HTML (con diseño) del correo de recuperar contraseña.
+ Los programas de correo no leen hojas de estilo externas, por eso los
+ estilos van dentro de cada etiqueta (style="..."). Si el programa no
+ muestra HTML, se usa la versión de texto (recuperar_correo.txt).
+{% endcomment %}{% autoescape on %}
+<!DOCTYPE html>
+<html lang="es">
+<body style="margin:0;padding:24px;background:#eef0f4;font-family:Arial,Helvetica,sans-serif;color:#1f2333;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr>
+          <td style="background:#17142b;padding:20px 28px;font-size:24px;font-weight:bold;color:#ffffff;">
+            Electro<span style="color:#22d3ee;">X</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px;">
+            <p style="font-size:18px;margin:0 0 16px;">Hola {{ user.first_name|default:user.username }},</p>
+            <p style="margin:0 0 16px;line-height:1.5;">Recibimos una solicitud para cambiar la contraseña de tu cuenta de ElectroX. Presiona el botón para crear una contraseña nueva:</p>
+            <p style="margin:24px 0;text-align:center;">
+              <a href="{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}"
+                 style="display:inline-block;padding:12px 28px;background:#8b5cf6;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">
+                Crear contraseña nueva
+              </a>
+            </p>
+            <p style="margin:0 0 8px;color:#5b6075;font-size:14px;">Tu usuario es: <strong>{{ user.username }}</strong></p>
+            <p style="margin:0;color:#5b6075;font-size:14px;line-height:1.5;">Si no fuiste tú, ignora este correo: tu contraseña no cambiará. El enlace sirve una sola vez.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 28px;background:#f5f3ff;color:#8a8fa3;font-size:12px;text-align:center;">
+            ElectroX &middot; Tienda virtual de música &middot; Proyecto formativo ADSO - SENA
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+{% endautoescape %}

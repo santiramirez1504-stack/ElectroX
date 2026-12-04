@@ -25,6 +25,28 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _cargar_archivo_env(ruta):
+    """
+    Lee el archivo .env (si existe) y carga sus valores como variables de
+    entorno. Cada línea tiene la forma  NOMBRE=valor ; las líneas vacías y
+    las que empiezan con # se ignoran.
+
+    Así los datos secretos (por ejemplo la contraseña de aplicación de
+    Gmail) quedan en .env, que está en .gitignore y NUNCA se sube a GitHub.
+    setdefault: si la variable ya existe en el sistema, se respeta esa.
+    """
+    if not ruta.exists():
+        return
+    for linea in ruta.read_text(encoding='utf-8').splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith('#') and '=' in linea:
+            nombre, valor = linea.split('=', 1)
+            os.environ.setdefault(nombre.strip(), valor.strip().strip('"').strip("'"))
+
+
+_cargar_archivo_env(BASE_DIR / '.env')
+
+
 # ---------------------------------------------------------------------
 # SEGURIDAD
 # ---------------------------------------------------------------------
@@ -204,11 +226,31 @@ ARCHIVOS_PRIVADOS_ROOT = BASE_DIR / 'privado'
 # ---------------------------------------------------------------------
 # CORREO ELECTRÓNICO
 # ---------------------------------------------------------------------
-# En desarrollo los correos (por ejemplo "recuperar contraseña") no se
-# envían de verdad: se imprimen en la consola donde corre runserver.
-# En producción se cambia por un servidor SMTP real (Gmail, etc.).
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'ElectroX <no-responder@electrox.com>'
+# Dos modos, según si existen credenciales en el archivo .env:
+#
+#  1. CON credenciales (EMAIL_HOST_USER y EMAIL_HOST_PASSWORD en .env):
+#     los correos se envían DE VERDAD por el servidor SMTP de Gmail.
+#     EMAIL_HOST_PASSWORD debe ser una "contraseña de aplicación" de Google
+#     (16 letras), NO la contraseña normal de la cuenta. Ver .env.ejemplo.
+#
+#  2. SIN credenciales: los correos NO se envían; se imprimen en la
+#     terminal donde corre runserver (útil para desarrollar sin internet).
+#
+# SMTP = protocolo para enviar correos. El puerto 587 con TLS cifra la
+# conexión con Gmail para que la contraseña no viaje en texto plano.
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')  # Google la muestra con espacios
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+    EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 20                      # Segundos máximos esperando a Gmail
+    # Gmail solo permite enviar como la cuenta que inició sesión.
+    DEFAULT_FROM_EMAIL = f'ElectroX <{EMAIL_HOST_USER}>'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = 'ElectroX <no-responder@electrox.com>'
 
 
 # ---------------------------------------------------------------------

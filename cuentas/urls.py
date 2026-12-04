@@ -60,7 +60,8 @@ urlpatterns = [
         'recuperar/',
         auth_views.PasswordResetView.as_view(
             template_name='registration/recuperar_form.html',
-            email_template_name='registration/recuperar_correo.txt',
+            email_template_name='registration/recuperar_correo.txt',        # Versión texto
+            html_email_template_name='registration/recuperar_correo.html',  # Versión con diseño
             subject_template_name='registration/recuperar_asunto.txt',
         ),
         name='password_reset',
