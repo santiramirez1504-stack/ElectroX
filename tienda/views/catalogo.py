@@ -1,9 +1,4 @@
-"""
-=====================================================================
- Vistas del CATÁLOGO: inicio, explorar, catálogo, ficha, artista, ayuda
-=====================================================================
-Todas son públicas: no necesitan iniciar sesión.
-"""
+"""Vistas del catálogo. Son públicas, no piden iniciar sesión."""
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
@@ -16,8 +11,8 @@ from ..forms import ResenaForm
 from ..models import Cancion, Resena
 from .utilidades import estado_usuario
 
-# Opciones de orden del catálogo: valor en la URL -> (texto, campos de order_by)
-# F('promedio').desc(nulls_last=True) pone al final las canciones sin reseñas.
+# Formas de ordenar el catálogo: valor en la URL -> (texto, campos)
+# nulls_last deja de últimas las canciones sin reseñas
 ORDENES = {
     'artista': ('Artista (A-Z)', ['artista', 'titulo']),
     'nuevas': ('Más nuevas', ['-fecha_lanzamiento', 'titulo']),
@@ -29,23 +24,16 @@ ORDENES = {
 
 
 def _decimal_o_none(texto):
-    """Convierte el texto de un filtro de precio en número; si no es válido devuelve None."""
+    """Pasa el precio del filtro a número, o None si no sirve."""
     try:
         return Decimal(texto) if texto else None
     except InvalidOperation:
         return None
 
 
-# ---------------------------------------------------------------------
 # HOME
-# ---------------------------------------------------------------------
 def inicio(request):
-    """
-    Página principal:
-      - Banner con una canción destacada (spotlight).
-      - Fila de canciones destacadas, lo nuevo en Techno y novedades.
-      - Géneros para explorar.
-    """
+    """Página de inicio: canción destacada, destacadas, techno, novedades y géneros."""
     canciones = Cancion.objects.disponibles().con_estadisticas()
     destacadas = list(canciones.filter(destacada=True).order_by('-fecha_lanzamiento')[:7])
     return render(request, 'tienda/inicio.html', {
@@ -58,17 +46,9 @@ def inicio(request):
     })
 
 
-# ---------------------------------------------------------------------
 # EXPLORAR MÚSICA
-# ---------------------------------------------------------------------
 def explorar(request):
-    """
-    Recomendaciones para descubrir música:
-      - Géneros con su cantidad de canciones (enlazan al catálogo filtrado).
-      - Más vendidas (ventas en pedidos PAGADOS).
-      - Mejor calificadas (promedio de reseñas).
-      - Novedades (lanzamientos más recientes).
-    """
+    """Géneros, más vendidas, mejor calificadas y novedades."""
     canciones = Cancion.objects.disponibles().con_estadisticas()
     return render(request, 'tienda/explorar.html', {
         'generos': Cancion.objects.disponibles().values('genero').annotate(total=Count('id')).order_by('genero'),
@@ -79,50 +59,36 @@ def explorar(request):
     })
 
 
-# ---------------------------------------------------------------------
-# CATÁLOGO (búsqueda + filtros + orden + paginación)
-# ---------------------------------------------------------------------
+# CATÁLOGO
 def lista_canciones(request):
     """
-    Catálogo de canciones disponibles.
-
-    Parámetros opcionales en la URL (los envía el formulario de filtros):
-        ?q=avicii              busca en título, artista o álbum
-        ?genero=Techno         filtra por género
-        ?precio_min=3000       precio mínimo
-        ?precio_max=4500       precio máximo
-        ?orden=precio_asc      orden (ver ORDENES)
-        ?page=2                número de página
+    Catálogo con búsqueda (q), filtro por género y precio, orden y páginas.
     """
-    # --- Orden ---
+    # Orden
     orden = request.GET.get('orden', 'artista')
     if orden not in ORDENES:
         orden = 'artista'
 
-    # Rendimiento (CP-020): calcular estrellas y ventas exige unir tablas y
-    # agrupar. Hacerlo sobre TODAS las canciones en cada visita hacía el
-    # catálogo 20 veces más lento. Por eso solo se calculan para todas
-    # cuando el orden lo necesita; en los demás casos se calculan después,
-    # únicamente para las 12 canciones de la página (ver más abajo).
+    # Calcular estrellas y ventas de todas las canciones hacía el catálogo muy
+    # lento (CP-020). Solo lo hago con todas si el orden lo necesita, si no lo
+    # hago después solo para las 12 de la página.
     necesita_estadisticas = orden in ('vendidas', 'calificadas')
     canciones = Cancion.objects.disponibles()
     if necesita_estadisticas:
         canciones = canciones.con_estadisticas()
 
-    # --- Búsqueda por texto ---
+    # Búsqueda
     q = request.GET.get('q', '').strip()
     if q:
-        # Q() permite combinar condiciones con | (OR).
-        # icontains = "contiene", sin importar mayúsculas (LIKE '%texto%' en SQL).
+        # Busca en título, artista o álbum sin importar mayúsculas
         canciones = canciones.filter(Q(titulo__icontains=q) | Q(artista__icontains=q) | Q(album__icontains=q))
 
-    # --- Filtro por género ---
+    # Género
     genero = request.GET.get('genero', '').strip()
     if genero:
         canciones = canciones.filter(genero=genero)
 
-    # --- Rango de precio ---
-    # gte = "mayor o igual que" (>=), lte = "menor o igual que" (<=)
+    # Precio (gte es >= y lte es <=)
     precio_min = _decimal_o_none(request.GET.get('precio_min', '').strip())
     precio_max = _decimal_o_none(request.GET.get('precio_max', '').strip())
     if precio_min is not None:
@@ -132,25 +98,24 @@ def lista_canciones(request):
 
     canciones = canciones.order_by(*ORDENES[orden][1])
 
-    # --- Paginación (corrige NC-002): se envían de a 12 canciones por página ---
+    # Paginación de a 12 (parte de la corrección de la NC-002)
     paginador = Paginator(canciones, settings.CANCIONES_POR_PAGINA)
-    # get_page() tolera valores raros (?page=abc o ?page=999) sin dar error.
+    # get_page no falla si mandan una página que no existe
     pagina = paginador.get_page(request.GET.get('page'))
 
     if not necesita_estadisticas:
-        # Estadísticas solo de las canciones de esta página (una consulta pequeña).
+        # Estadísticas solo de las canciones de esta página
         ids = [cancion.id for cancion in pagina]
-        con_datos = Cancion.objects.filter(id__in=ids).con_estadisticas().in_bulk()   # {id: canción}
-        # Se reemplaza la lista de la página conservando el mismo orden.
+        con_datos = Cancion.objects.filter(id__in=ids).con_estadisticas().in_bulk()
+        # Las pongo en el mismo orden
         pagina.object_list = [con_datos[i] for i in ids]
 
-    # Parámetros actuales sin 'page', para que los enlaces de paginación
-    # conserven la búsqueda, los filtros y el orden.
+    # Para que al cambiar de página no se pierdan los filtros
     parametros = request.GET.copy()
     parametros.pop('page', None)
 
     return render(request, 'tienda/lista_canciones.html', {
-        'canciones': pagina,          # La página actual (se puede recorrer con for)
+        'canciones': pagina,
         'pagina': pagina,
         'total_resultados': paginador.count,
         'q': q,
@@ -166,14 +131,11 @@ def lista_canciones(request):
     })
 
 
-# ---------------------------------------------------------------------
-# FICHA DE CANCIÓN (con reseñas)
-# ---------------------------------------------------------------------
+# FICHA DE LA CANCIÓN
 def detalle_cancion(request, cancion_id):
     """
-    Ficha de una canción: portada, datos, muestra de audio, calificación,
-    reseñas, formulario para reseñar (solo si la compró) y relacionadas.
-    Una canción retirada de la venta solo la puede ver quien ya la compró.
+    Ficha de la canción con sus reseñas. Si la retiraron de la venta solo
+    la ve quien ya la compró.
     """
     cancion = get_object_or_404(Cancion.objects.con_estadisticas(), id=cancion_id)
     estado = estado_usuario(request.user)
@@ -181,7 +143,7 @@ def detalle_cancion(request, cancion_id):
     if not cancion.disponible and cancion.id not in estado['compradas']:
         raise Http404('Canción no disponible')
 
-    # Reseña propia (si existe) para precargar el formulario y poder editarla.
+    # Si ya tiene reseña la cargo en el formulario para editarla
     mi_resena = None
     formulario_resena = None
     if cancion.id in estado['compradas']:
@@ -204,14 +166,9 @@ def detalle_cancion(request, cancion_id):
     })
 
 
-# ---------------------------------------------------------------------
 # PÁGINA DE ARTISTA
-# ---------------------------------------------------------------------
 def artista(request, nombre):
-    """
-    Todas las canciones disponibles de un artista, con sus géneros y la
-    portada de su canción más reciente como imagen de cabecera.
-    """
+    """Canciones de un artista."""
     canciones = (
         Cancion.objects.disponibles().con_estadisticas()
         .filter(artista__iexact=nombre).order_by('-fecha_lanzamiento')
@@ -219,7 +176,7 @@ def artista(request, nombre):
     if not canciones:
         raise Http404('Artista no encontrado')
     return render(request, 'tienda/artista.html', {
-        'nombre': canciones[0].artista,     # Nombre con las mayúsculas originales
+        'nombre': canciones[0].artista,     # con las mayúsculas bien
         'canciones': canciones,
         'generos': sorted({c.genero for c in canciones}),
         'portada': next((c.url_portada for c in canciones if c.url_portada), ''),
@@ -227,9 +184,7 @@ def artista(request, nombre):
     })
 
 
-# ---------------------------------------------------------------------
-# AYUDA (preguntas frecuentes)
-# ---------------------------------------------------------------------
+# AYUDA
 def ayuda(request):
-    """Página estática de preguntas frecuentes y contacto."""
+    """Preguntas frecuentes."""
     return render(request, 'tienda/ayuda.html')

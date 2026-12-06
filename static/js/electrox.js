@@ -1,6 +1,5 @@
-/* =====================================================================
+/*
    ElectroX - Interacciones de la tienda (static/js/electrox.js)
-   =====================================================================
    La tienda funciona SIN JavaScript (formularios normales). Este archivo
    solo agrega comodidades:
 
@@ -22,14 +21,14 @@
 
    Todo está dentro de una función que se ejecuta sola  (function () {...})();
    para que sus variables no choquen con otras del navegador.
-   ===================================================================== */
+   */
 (function () {
     'use strict';
 
     // Atajo: $('#id') = document.querySelector('#id')
     const $ = (selector) => document.querySelector(selector);
 
-    /* ---------- 1. Menú hamburguesa ---------- */
+    /* 1. Menú hamburguesa */
     const botonMenu = $('#boton-menu');
     if (botonMenu) {
         botonMenu.addEventListener('click', () => {
@@ -39,7 +38,7 @@
         });
     }
 
-    /* ---------- 2. Mensajes ---------- */
+    /* 2. Mensajes */
     document.querySelectorAll('.mensaje').forEach((mensaje) => {
         const cerrar = () => mensaje.remove();
         mensaje.querySelector('.mensaje-cerrar')?.addEventListener('click', cerrar);
@@ -50,7 +49,7 @@
         }
     });
 
-    /* ---------- 3. Reproductor global ---------- */
+    /* 3. Reproductor global */
     const reproductor = $('#reproductor');
     if (!reproductor) return;
 

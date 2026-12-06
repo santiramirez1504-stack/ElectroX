@@ -1,24 +1,7 @@
 """
-=====================================================================
- ElectroX - Panel de administración (tienda/admin.py)
-=====================================================================
-
-El admin de Django (/admin/) es la herramienta del actor ADMINISTRADOR.
-Solo pueden entrar usuarios con is_staff=True (se crean con
-`py manage.py createsuperuser` o con el comando cargar_datos_demo).
-
-Con @admin.register(Modelo) se registra cada modelo y con la clase
-ModelAdmin se configura cómo se ve y cómo se comporta:
-    list_display     columnas de la lista
-    list_filter      filtros de la barra lateral
-    search_fields    campos donde busca la caja de búsqueda
-    list_editable    columnas que se pueden editar desde la lista
-    readonly_fields  campos que se muestran pero no se pueden cambiar
-    inlines          modelos "hijos" que se editan dentro del padre
-    actions          acciones masivas sobre varios registros seleccionados
-
-El diseño (colores de ElectroX) está en templates/admin/ y en
-static/css/admin_electrox.css.
+Panel de administración (/admin/). Solo entran los usuarios con is_staff.
+Aquí configuro qué columnas, filtros y búsquedas tiene cada modelo.
+El diseño está en templates/admin/ y static/css/admin_electrox.css.
 """
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
@@ -28,23 +11,21 @@ from django.utils.html import format_html
 from .models import Cancion, Cupon, DetallePedido, Favorito, Pedido, Playlist, Resena
 
 
-# =====================================================================
 # CANCIONES
-# =====================================================================
 @admin.register(Cancion)
 class CancionAdmin(admin.ModelAdmin):
-    """Gestión del catálogo: crear, editar, retirar y eliminar canciones."""
+    """Catálogo de canciones."""
 
     list_display = ('miniatura', 'titulo', 'artista', 'album', 'genero', 'precio',
                     'num_ventas', 'tiene_audio', 'destacada', 'disponible')
-    list_display_links = ('miniatura', 'titulo')   # Columnas que abren el formulario
+    list_display_links = ('miniatura', 'titulo')
     list_filter = ('disponible', 'destacada', 'genero')
     search_fields = ('titulo', 'artista', 'album')
-    list_editable = ('precio', 'destacada', 'disponible')     # Cambiar precio o retirar sin abrir el formulario
+    list_editable = ('precio', 'destacada', 'disponible')     # se cambian desde la lista
     list_per_page = 25
     actions = ['retirar_de_la_venta', 'poner_a_la_venta']
 
-    # fieldsets agrupa los campos del formulario en secciones con título.
+    # Secciones del formulario
     fieldsets = (
         ('Datos de la canción', {'fields': ('titulo', 'artista', 'album', 'genero', 'duracion', 'fecha_lanzamiento')}),
         ('Venta', {'fields': ('precio', 'disponible', 'destacada')}),
@@ -58,11 +39,10 @@ class CancionAdmin(admin.ModelAdmin):
     readonly_fields = ('vista_portada',)
 
     def get_queryset(self, request):
-        # annotate agrega el número de ventas pagadas a cada canción en la
-        # MISMA consulta, para mostrarlo en la columna "Ventas" y poder ordenar.
+        # Agrego las ventas para la columna Ventas
         return super().get_queryset(request).annotate(
             ventas_pagadas=Count('ventas', filter=Q(ventas__pedido__estado=Pedido.Estado.PAGADO))
-        ).order_by('artista', 'titulo')   # Orden fijo: la paginación del admin lo necesita
+        ).order_by('artista', 'titulo')
 
     @admin.display(description='Ventas', ordering='ventas_pagadas')
     def num_ventas(self, cancion):
@@ -70,9 +50,9 @@ class CancionAdmin(admin.ModelAdmin):
 
     @admin.display(description='Portada')
     def miniatura(self, cancion):
-        """Imagen pequeña en la lista; si no hay portada, un recuadro con la inicial."""
+        """Portada pequeña o la inicial si no tiene."""
         if cancion.url_portada:
-            # format_html escapa los valores: evita inyectar HTML con el nombre del archivo.
+            # format_html escapa el texto para que no metan HTML
             return format_html('<img src="{}" class="ex-miniatura" alt="">', cancion.url_portada)
         return format_html('<span class="ex-miniatura ex-sin-portada">{}</span>', cancion.titulo[:1].upper())
 
@@ -84,12 +64,11 @@ class CancionAdmin(admin.ModelAdmin):
 
     @admin.display(description='Audio', boolean=True)
     def tiene_audio(self, cancion):
-        """Ícono verde/rojo en la lista: ¿la canción tiene algún audio (completo o muestra)?"""
+        """Si la canción tiene audio o no."""
         return bool(cancion.archivo or cancion.url_muestra)
 
     @admin.action(description='Retirar de la venta las canciones seleccionadas')
     def retirar_de_la_venta(self, request, queryset):
-        # update() cambia todas las filas seleccionadas en una sola consulta SQL.
         cantidad = queryset.update(disponible=False)
         self.message_user(request, f'{cantidad} canción(es) retirada(s) de la venta.', messages.SUCCESS)
 
@@ -99,35 +78,26 @@ class CancionAdmin(admin.ModelAdmin):
         self.message_user(request, f'{cantidad} canción(es) puesta(s) a la venta.', messages.SUCCESS)
 
 
-# =====================================================================
-# PEDIDOS (con sus canciones adentro)
-# =====================================================================
+# PEDIDOS
 class DetallePedidoInline(admin.TabularInline):
-    """
-    Las canciones del pedido se ven y se editan DENTRO del formulario del
-    pedido, en forma de tabla (TabularInline). Se pueden agregar filas
-    nuevas o marcar "Eliminar" en las existentes.
-    """
+    """Canciones del pedido dentro del formulario del pedido."""
 
     model = DetallePedido
-    extra = 0                         # No mostrar filas vacías de más
+    extra = 0
     fields = ('cancion', 'precio_unitario')
-    autocomplete_fields = ('cancion',)  # Buscador en vez de una lista enorme (usa search_fields de CancionAdmin)
+    autocomplete_fields = ('cancion',)  # buscador de canciones
     verbose_name = 'canción del pedido'
     verbose_name_plural = 'Canciones del pedido'
 
 
 @admin.register(Pedido)
 class PedidoAdmin(admin.ModelAdmin):
-    """Consulta de pedidos, sus canciones y cambio de estado (PENDIENTE / PAGADO / CANCELADO)."""
+    """Pedidos y su estado."""
 
     list_display = ('numero', 'usuario', 'fecha_pedido', 'estado_color', 'num_canciones', 'cupon', 'descuento', 'total')
     list_display_links = ('numero',)
-    # Nota: NO se usa date_hierarchy (barra de año/mes/día). Esa barra le pide a
-    # MySQL convertir fechas a la zona horaria America/Bogota, y el MySQL de
-    # Laragon no trae instaladas las tablas de zonas horarias -> ValueError
-    # "Database returned an invalid datetime value". El filtro 'fecha_pedido'
-    # de list_filter sí funciona porque solo compara rangos de fechas.
+    # No uso date_hierarchy porque el MySQL de Laragon no tiene las tablas de
+    # zona horaria y sale error. El filtro por fecha sí funciona.
     list_filter = ('estado', 'fecha_pedido')
     search_fields = ('usuario__username', 'usuario__email', 'usuario__first_name')
     list_select_related = ('usuario',)
@@ -139,11 +109,10 @@ class PedidoAdmin(admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         """
-        El total SIEMPRE se calcula solo (suma de las canciones), nunca a mano.
-        La fecha la pone el sistema. Y el cliente de un pedido existente no se
-        cambia (sería pasarle la compra a otra persona).
+        Los totales no se escriben a mano, se calculan. Y a un pedido que ya
+        existe no se le puede cambiar el cliente.
         """
-        if obj is None:                       # Creando un pedido nuevo
+        if obj is None:                       # pedido nuevo
             return ('subtotal', 'descuento', 'total')
         return ('usuario', 'fecha_pedido', 'subtotal', 'descuento', 'total')
 
@@ -157,21 +126,18 @@ class PedidoAdmin(admin.ModelAdmin):
 
     @admin.display(description='Estado', ordering='estado')
     def estado_color(self, pedido):
-        """Estado como etiqueta de color (los colores están en admin_electrox.css)."""
+        """Estado con color."""
         return format_html('<span class="ex-estado ex-estado-{}">{}</span>',
                            pedido.estado.lower(), pedido.get_estado_display())
 
     def save_related(self, request, form, formsets, change):
-        """
-        Se ejecuta después de guardar las canciones del pedido (el inline).
-        Aquí se recalcula el total para que siempre coincida con las canciones.
-        """
+        """Después de guardar las canciones recalculo el total."""
         super().save_related(request, form, formsets, change)
         form.instance.recalcular_total()
 
     @admin.action(description='Marcar como PAGADOS los pedidos seleccionados')
     def marcar_pagados(self, request, queryset):
-        """Usa Pedido.pagar(), que valida que tenga canciones y que estén disponibles."""
+        """Marca como pagados usando Pedido.pagar()."""
         pagados = 0
         for pedido in queryset.filter(estado=Pedido.Estado.PENDIENTE):
             try:
@@ -188,20 +154,15 @@ class PedidoAdmin(admin.ModelAdmin):
         self.message_user(request, f'{cantidad} pedido(s) cancelado(s).', messages.SUCCESS)
 
 
-# =====================================================================
-# DETALLES DE PEDIDO (vista de ventas por canción)
-# =====================================================================
+# DETALLES DE PEDIDO
 @admin.register(DetallePedido)
 class DetallePedidoAdmin(admin.ModelAdmin):
-    """
-    Líneas de los pedidos: útil para revisar qué se vendió y a qué precio.
-    Cada vez que se crea, edita o borra una línea se recalcula el total del pedido.
-    """
+    """Qué se vendió y a qué precio. Al cambiar algo se recalcula el pedido."""
 
     list_display = ('pedido', 'cancion', 'cliente', 'estado_pedido', 'precio_unitario')
     list_filter = ('pedido__estado',)
     search_fields = ('cancion__titulo', 'cancion__artista', 'pedido__usuario__username')
-    list_select_related = ('pedido__usuario', 'cancion')   # Evita consultas extra (N+1)
+    list_select_related = ('pedido__usuario', 'cancion')
     autocomplete_fields = ('pedido', 'cancion')
 
     @admin.display(description='Cliente', ordering='pedido__usuario__username')
@@ -222,24 +183,22 @@ class DetallePedidoAdmin(admin.ModelAdmin):
         pedido.recalcular_total()
 
     def delete_queryset(self, request, queryset):
-        """Borrado masivo (acción "Eliminar seleccionados"): recalcula cada pedido afectado."""
+        """Al borrar varios recalcula los pedidos."""
         pedidos = list(Pedido.objects.filter(detalles__in=queryset).distinct())
         super().delete_queryset(request, queryset)
         for pedido in pedidos:
             pedido.recalcular_total()
 
 
-# =====================================================================
 # PLAYLISTS
-# =====================================================================
 @admin.register(Playlist)
 class PlaylistAdmin(admin.ModelAdmin):
-    """Consulta de las playlists de los usuarios."""
+    """Playlists de los usuarios."""
 
     list_display = ('nombre', 'usuario', 'cantidad_canciones', 'fecha_creacion')
     search_fields = ('nombre', 'usuario__username')
     list_select_related = ('usuario',)
-    filter_horizontal = ('canciones',)    # Selector de dos columnas para la relación N a N
+    filter_horizontal = ('canciones',)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(total_canciones=Count('canciones'))
@@ -249,12 +208,10 @@ class PlaylistAdmin(admin.ModelAdmin):
         return playlist.total_canciones
 
 
-# =====================================================================
-# CUPONES DE DESCUENTO
-# =====================================================================
+# CUPONES
 @admin.register(Cupon)
 class CuponAdmin(admin.ModelAdmin):
-    """Crear y administrar códigos de descuento (ej. ELECTRO10)."""
+    """Cupones de descuento."""
 
     list_display = ('codigo', 'porcentaje_texto', 'activo', 'fecha_fin', 'usos_texto', 'vigente')
     list_filter = ('activo',)
@@ -278,12 +235,10 @@ class CuponAdmin(admin.ModelAdmin):
             return False
 
 
-# =====================================================================
-# RESEÑAS (moderación)
-# =====================================================================
+# RESEÑAS
 @admin.register(Resena)
 class ResenaAdmin(admin.ModelAdmin):
-    """El administrador puede leer y eliminar reseñas inapropiadas."""
+    """Para borrar reseñas que no sirvan."""
 
     list_display = ('cancion', 'usuario', 'estrellas', 'comentario_corto', 'fecha')
     list_filter = ('calificacion', 'fecha')
@@ -300,12 +255,10 @@ class ResenaAdmin(admin.ModelAdmin):
         return (resena.comentario[:60] + '…') if len(resena.comentario) > 60 else resena.comentario
 
 
-# =====================================================================
-# FAVORITOS (solo consulta)
-# =====================================================================
+# FAVORITOS
 @admin.register(Favorito)
 class FavoritoAdmin(admin.ModelAdmin):
-    """Qué canciones guardan los clientes en su lista de deseos (útil para promociones)."""
+    """Canciones que guardan los clientes."""
 
     list_display = ('cancion', 'usuario', 'fecha')
     search_fields = ('cancion__titulo', 'usuario__username')

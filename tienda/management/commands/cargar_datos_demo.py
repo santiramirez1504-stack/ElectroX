@@ -1,36 +1,14 @@
 """
-=====================================================================
- ElectroX - Comando para cargar datos de demostración
-=====================================================================
-
-Uso (desde la carpeta del proyecto):
-
+Carga los datos de prueba de la tienda:
     py manage.py cargar_datos_demo                 # todo
-    py manage.py cargar_datos_demo --sin-audio     # sin generar audios (más rápido)
-    py manage.py cargar_datos_demo --sin-ventas    # sin crear ventas de ejemplo
-    py manage.py cargar_datos_demo --sin-internet  # sin consultar iTunes (no carga el techno real)
+    py manage.py cargar_datos_demo --sin-audio     # sin generar audios
+    py manage.py cargar_datos_demo --sin-ventas    # sin ventas de ejemplo
+    py manage.py cargar_datos_demo --sin-internet  # sin el techno de iTunes
 
-Crea, si no existen:
-  - 20 canciones de ejemplo en varios géneros.
-  - Audio sintetizado para cada canción: muestra (12 s) y canción completa (30 s).
-  - Un administrador:  usuario 'admin'    contraseña 'Admin12345'
-  - Un cliente:        usuario 'cliente'  contraseña 'Cliente12345'
-  - Ventas de ejemplo de los últimos 6 meses (clientes ana, luis y sofia,
-    misma contraseña Cliente12345) para que el panel de ventas tenga datos,
-    y una compra + una playlist para 'cliente' (biblioteca de ejemplo).
-  - Canciones REALES de techno con portada y muestra oficial (comando
-    cargar_techno, necesita internet) y algunas ventas de techno.
-  - Cupones: ELECTRO10 (10 %), TECHNO20 (20 %, vence en 60 días, 50 usos),
-    BIENVENIDA15 (15 %) y VENCIDO5 (vencido, para probar el rechazo).
-  - Reseñas de los clientes en canciones que compraron y favoritos de 'cliente'.
-
-Se puede ejecutar varias veces sin duplicar nada (usa get_or_create).
-Las contraseñas son solo para la demostración en el entorno local.
-
-Cómo funciona un comando personalizado:
-  Django busca archivos en <app>/management/commands/. El nombre del
-  archivo es el nombre del comando y la clase debe llamarse Command y
-  tener un método handle(), que es lo que se ejecuta.
+Crea canciones, audios de prueba, los usuarios admin (Admin12345) y cliente,
+ana, luis y sofia (Cliente12345), ventas de 6 meses, cupones, reseñas y
+favoritos. Se puede correr varias veces sin repetir nada.
+Las contraseñas son solo para probar en local.
 """
 from datetime import date, timedelta
 from decimal import Decimal
@@ -75,7 +53,7 @@ class Command(BaseCommand):
     help = 'Carga canciones, audios, usuarios y ventas de demostración para ElectroX.'
 
     def add_arguments(self, parser):
-        # Opciones de la línea de comandos (--sin-audio, --sin-ventas).
+        # Opciones del comando
         parser.add_argument('--sin-audio', action='store_true', help='No generar archivos de audio.')
         parser.add_argument('--sin-ventas', action='store_true', help='No crear ventas de ejemplo.')
         parser.add_argument('--sin-internet', action='store_true', help='No cargar el techno real desde iTunes.')
@@ -88,7 +66,7 @@ class Command(BaseCommand):
         if not opciones['sin_ventas']:
             self.crear_ventas(canciones)
         if not opciones['sin_internet']:
-            # call_command ejecuta otro comando de manage.py desde el código.
+            # Llamo al comando cargar_techno
             call_command('cargar_techno', stdout=self.stdout)
             if not opciones['sin_ventas']:
                 self.crear_ventas_techno()
@@ -96,11 +74,10 @@ class Command(BaseCommand):
         self.crear_resenas_y_favoritos()
         self.stdout.write(self.style.SUCCESS('Datos de demostración listos.'))
 
-    # -----------------------------------------------------------------
     def crear_canciones(self):
         canciones, nuevas = [], 0
         for titulo, artista, album, genero, precio, minutos, segundos, anio in CANCIONES:
-            # get_or_create busca por título y artista; si no existe, la crea con 'defaults'.
+            # Si no existe la crea
             cancion, creada = Cancion.objects.get_or_create(
                 titulo=titulo,
                 artista=artista,
@@ -113,18 +90,17 @@ class Command(BaseCommand):
                 },
             )
             canciones.append(cancion)
-            nuevas += creada   # True cuenta como 1, False como 0
+            nuevas += creada
         self.stdout.write(f'Canciones nuevas: {nuevas} (total en la tienda: {Cancion.objects.count()})')
         return canciones
 
     def generar_audios(self, canciones):
-        """Genera muestra y canción completa solo para las canciones que no tienen audio."""
+        """Genera audio para las canciones que no tienen."""
         pendientes = [c for c in canciones if not c.muestra or not c.archivo]
         for numero, cancion in enumerate(pendientes, start=1):
             self.stdout.write(f'  Generando audio {numero}/{len(pendientes)}: {cancion.titulo}...')
             nombre = f'cancion_{cancion.id}.wav'
-            # field.save(nombre, contenido) guarda el archivo en su carpeta y actualiza el campo.
-            # save=False evita guardar el modelo dos veces (se guarda una sola vez al final).
+            # save=False para guardar la canción una sola vez al final
             if not cancion.muestra:
                 cancion.muestra.save(nombre, ContentFile(generar_wav(cancion.id, 12)), save=False)
             if not cancion.archivo:
@@ -141,7 +117,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f'Cliente creado -> cliente / {CLAVE_DEMO_CLIENTES}'))
 
     def crear_ventas(self, canciones):
-        """Crea pedidos pagados repartidos en los últimos 6 meses (solo si aún no hay ventas)."""
+        """Ventas de los últimos 6 meses (si no hay ventas)."""
         if Pedido.objects.filter(estado=Pedido.Estado.PAGADO).exists():
             self.stdout.write('Ya existen ventas; no se crean ventas de ejemplo.')
             return
@@ -152,11 +128,11 @@ class Command(BaseCommand):
                 username=usuario, defaults={'first_name': nombre, 'email': f'{usuario}@correo.com'}
             )
             if creado:
-                cliente.set_password(CLAVE_DEMO_CLIENTES)   # set_password cifra la contraseña
+                cliente.set_password(CLAVE_DEMO_CLIENTES)
                 cliente.save()
             compradores.append(cliente)
 
-        # (comprador, hace cuántos meses, posiciones de las canciones en la lista)
+        # (cliente, hace cuántos meses, canciones)
         plan = [
             (0, 5, [0, 4]), (1, 4, [0, 6, 12]), (2, 4, [4]), (0, 3, [1, 9]),
             (1, 2, [4, 7, 15]), (2, 2, [0, 1, 18]), (0, 1, [6, 13]), (1, 1, [9, 19]),
@@ -168,10 +144,10 @@ class Command(BaseCommand):
             for posicion in posiciones:
                 DetallePedido.objects.create(pedido=pedido, cancion=canciones[posicion])
             pedido.pagar()
-            # auto_now_add no deja elegir la fecha al crear; se cambia después con update().
+            # La fecha se cambia después porque auto_now_add no deja ponerla
             Pedido.objects.filter(pk=pedido.pk).update(fecha_pedido=ahora - timedelta(days=30 * meses_atras + 2))
 
-        # Biblioteca y playlist de ejemplo para el usuario 'cliente'
+        # Compra y playlist para el usuario cliente
         cliente = User.objects.get(username='cliente')
         pedido = Pedido.objects.create(usuario=cliente)
         for posicion in (0, 4, 6):
@@ -185,7 +161,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f'Ventas de ejemplo creadas: {len(plan) + 1} pedidos pagados.'))
 
     def crear_ventas_techno(self):
-        """Algunas compras de techno (una con cupón) para que aparezcan en 'Más vendidas'."""
+        """Compras de techno para que salgan en Más vendidas."""
         techno = list(Cancion.objects.filter(genero='Techno', muestra_url__gt='').order_by('id'))
         if len(techno) < 6 or DetallePedido.objects.filter(cancion__genero='Techno', pedido__estado=Pedido.Estado.PAGADO).exists():
             return
@@ -215,7 +191,7 @@ class Command(BaseCommand):
         self.stdout.write(f'Cupones disponibles: {", ".join(Cupon.objects.values_list("codigo", flat=True))}')
 
     def crear_resenas_y_favoritos(self):
-        """Reseñas en canciones compradas (solo si aún no hay reseñas) y favoritos para 'cliente'."""
+        """Reseñas y favoritos de ejemplo."""
         comentarios = [
             (5, '¡Un clásico! No me canso de escucharla.'),
             (4, 'Muy buena energía, ideal para entrenar.'),

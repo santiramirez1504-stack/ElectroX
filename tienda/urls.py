@@ -1,33 +1,13 @@
 """
-=====================================================================
- ElectroX - Rutas de la app tienda (tienda/urls.py)
-=====================================================================
-
-Cada path() une una dirección con una vista:
-
-    path('ruta/', vista, name='nombre')
-
-El 'name' permite referirse a la ruta sin escribir la dirección a mano:
-  - en plantillas:  {% url 'ver_carrito' %}
-  - en Python:      redirect('ver_carrito')  o  reverse('ver_carrito')
-Si mañana cambiamos '/carrito/' por '/mi-carrito/', nada más se rompe.
-
-Convertidores (lo que va entre < >):
-    <int:cancion_id>  captura un número  (/carrito/agregar/5/ -> cancion_id=5)
-    <str:nombre>      captura un texto sin '/' (/artista/Avicii/ -> nombre='Avicii')
-    <path:nombre>     captura un texto que puede incluir '/'
-
-El tercer argumento opcional (un diccionario) pasa valores fijos a la
-vista; así 'escuchar' y 'descargar' usan la misma función.
-
-Las vistas están en el paquete tienda/views/ (un archivo por tema).
+Rutas de la tienda. Cada path une una dirección con su vista y el name
+sirve para usarla en {% url %} o redirect() sin escribir la dirección.
 """
 from django.urls import path
 
 from . import views
 
 urlpatterns = [
-    # Pantallas públicas
+    # Públicas
     path('', views.inicio, name='inicio'),
     path('explorar/', views.explorar, name='explorar'),
     path('catalogo/', views.lista_canciones, name='lista_canciones'),
@@ -48,7 +28,7 @@ urlpatterns = [
     path('carrito/cupon/quitar/', views.quitar_cupon, name='quitar_cupon'),
     path('carrito/pagar/', views.pagar_carrito, name='pagar_carrito'),
 
-    # Biblioteca (escuchar y descargar lo comprado)
+    # Biblioteca (escuchar y descargar)
     path('biblioteca/', views.biblioteca, name='biblioteca'),
     path('biblioteca/escuchar/<int:cancion_id>/', views.archivo_cancion, {'descargar': False}, name='escuchar_cancion'),
     path('biblioteca/descargar/<int:cancion_id>/', views.archivo_cancion, {'descargar': True}, name='descargar_cancion'),

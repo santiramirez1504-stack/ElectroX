@@ -1,38 +1,12 @@
 """
-=====================================================================
- ElectroX - Modelos de la tienda (models.py)
-=====================================================================
+Modelos de la tienda. Cada clase es una tabla en MySQL.
 
-Un "modelo" es una clase de Python que Django convierte en una TABLA de
-la base de datos. Cada atributo (CharField, DecimalField, ...) es una
-COLUMNA, y cada objeto que se guarda es una FILA.
+Lo más importante:
+- El carrito es un pedido en estado PENDIENTE y al pagar pasa a PAGADO.
+- La biblioteca son las canciones de los pedidos pagados.
+- Playlist y Cancion son muchos a muchos (Django crea la tabla intermedia).
 
-Tablas de esta app (ver el MER del proyecto):
-
-    auth_user (de Django)          cancion
-        |  1                          |  1
-        |                             |
-        |  N                          |  N
-      pedido  1 ---------- N  detalle_pedido
-
-  - Un usuario tiene muchos pedidos.
-  - Un pedido tiene muchos detalles (una línea por canción).
-  - Una canción puede aparecer en muchos detalles (de distintos pedidos).
-  - Un usuario tiene muchas playlists; una playlist tiene muchas canciones
-    y una canción puede estar en muchas playlists (relación N a N, tabla
-    intermedia playlist_canciones que Django crea sola).
-  - Un cupón se puede usar en muchos pedidos (un pedido tiene 0 o 1 cupón).
-  - Favorito: usuario <-> canción (lista de deseos).
-  - Reseña: un usuario califica (1 a 5) una canción que compró; una por canción.
-
-Idea clave del negocio:
-  * El CARRITO de un usuario es su pedido en estado PENDIENTE.
-  * Al PAGAR, el pedido pasa a estado PAGADO.
-  * La BIBLIOTECA del usuario son todas las canciones de sus pedidos PAGADOS.
-
-Después de cambiar este archivo hay que crear y aplicar migraciones:
-    py manage.py makemigrations
-    py manage.py migrate
+Si cambio algo aquí tengo que correr makemigrations y migrate.
 """
 from decimal import Decimal
 
@@ -47,30 +21,18 @@ from django.utils import timezone
 from .archivos import AlmacenamientoPrivado, ValidadorTamano
 
 
-# =====================================================================
 # CANCIÓN
-# =====================================================================
 class CancionQuerySet(models.QuerySet):
-    """
-    Consultas reutilizables sobre canciones.
-
-    Un QuerySet personalizado permite escribir, por ejemplo:
-        Cancion.objects.disponibles()
-        Cancion.objects.compradas_por(request.user)
-    en lugar de repetir los mismos filtros en cada vista.
-    """
+    """Consultas que uso mucho, para no repetir los filtros en cada vista."""
 
     def disponibles(self):
-        """Canciones que se pueden vender (el admin no las ha retirado)."""
+        """Canciones a la venta."""
         return self.filter(disponible=True)
 
     def compradas_por(self, usuario):
         """
-        Canciones que el usuario ya pagó = su biblioteca musical.
-
-        'ventas__pedido__...' recorre las relaciones:
-            Cancion -> DetallePedido (ventas) -> Pedido -> usuario/estado
-        .distinct() evita repetir una canción si aparece en dos pedidos.
+        Canciones que el usuario ya pagó (su biblioteca). Va de la canción al
+        detalle y luego al pedido. distinct para que no se repitan.
         """
         return self.filter(
             ventas__pedido__usuario=usuario,
@@ -79,13 +41,9 @@ class CancionQuerySet(models.QuerySet):
 
     def con_estadisticas(self):
         """
-        Agrega a cada canción tres columnas calculadas (en UNA sola consulta):
-            promedio      -> calificación promedio de sus reseñas (1 a 5) o None
-            num_resenas   -> cuántas reseñas tiene
-            num_ventas    -> cuántas veces se vendió en pedidos pagados
-
-        distinct=True es necesario porque al unir dos tablas (reseñas y ventas)
-        a la vez las filas se multiplican; distinct cuenta cada una una sola vez.
+        Le agrega a cada canción el promedio de estrellas, cuántas reseñas tiene
+        y cuántas veces se vendió. distinct=True porque al unir reseñas y ventas
+        las filas se duplican.
         """
         return self.annotate(
             promedio=Avg('resenas__calificacion'),
@@ -95,25 +53,21 @@ class CancionQuerySet(models.QuerySet):
 
 
 class Cancion(models.Model):
-    """Una canción a la venta en la tienda (tabla 'cancion')."""
+    """Canción de la tienda."""
 
     titulo = models.CharField('título', max_length=150)
     artista = models.CharField(max_length=120)
     album = models.CharField('álbum', max_length=150)
     genero = models.CharField('género', max_length=80)
-    # DecimalField (no FloatField) para dinero: evita errores de redondeo.
+    # Decimal y no float para que no haya errores de redondeo con la plata
     precio = models.DecimalField(max_digits=10, decimal_places=2)
-    # DurationField guarda un intervalo de tiempo, p. ej. 00:03:45.
     duracion = models.DurationField('duración')
     fecha_lanzamiento = models.DateField('fecha de lanzamiento')
-    # Si el administrador la desmarca, la canción deja de mostrarse y
-    # no se puede comprar, pero sigue en los pedidos antiguos.
+    # Si el admin la desmarca ya no se vende, pero sigue en los pedidos viejos
     disponible = models.BooleanField(default=True)
 
-    # --- Archivos (todos opcionales: blank=True) ---
-    # FileField guarda el archivo en disco y en la BD solo la RUTA (texto).
-    # upload_to = subcarpeta donde se guarda.
-    # Portada del álbum: pública (MEDIA_ROOT/portadas/).
+    # Archivos (son opcionales). En la BD solo queda la ruta.
+    # Portada: pública
     portada = models.FileField(
         upload_to='portadas/', blank=True,
         validators=[
@@ -122,14 +76,13 @@ class Cancion(models.Model):
         ],
         help_text='Imagen JPG, PNG o WEBP del álbum.',
     )
-    # Muestra corta: pública, cualquiera la puede escuchar antes de comprar.
+    # Muestra: pública, se escucha antes de comprar
     muestra = models.FileField(
         'muestra de audio', upload_to='muestras/', blank=True,
         validators=[FileExtensionValidator(['mp3', 'wav', 'ogg']), ValidadorTamano(settings.MAX_MB_AUDIO)],
         help_text='Fragmento corto (MP3, WAV u OGG) que se puede escuchar sin comprar.',
     )
-    # Canción completa: PRIVADA. storage=AlmacenamientoPrivado() la guarda
-    # fuera de /media/; solo la reciben quienes la compraron.
+    # Canción completa: privada, solo para quien la compró
     archivo = models.FileField(
         'canción completa', upload_to='canciones/', blank=True,
         storage=AlmacenamientoPrivado(),
@@ -137,61 +90,51 @@ class Cancion(models.Model):
         help_text='Archivo completo que recibe el cliente al comprar.',
     )
 
-    # --- Portada y muestra EXTERNAS (alternativa a subir archivos) ---
-    # Para canciones reales se usan la portada y la muestra oficial de 30 s
-    # que publica Apple (iTunes Search API). Se guarda solo la DIRECCIÓN: el
-    # navegador las carga desde los servidores de Apple, como hacen las
-    # tiendas de música reales. No se guardan copias de las canciones.
+    # Portada y muestra de iTunes. Solo guardo el link, el navegador las carga
+    # desde Apple, así no guardo copias de las canciones.
     portada_url = models.URLField('portada (URL externa)', max_length=500, blank=True)
     muestra_url = models.URLField('muestra (URL externa)', max_length=500, blank=True)
 
-    # Las canciones destacadas aparecen en el banner principal de la portada.
     destacada = models.BooleanField(default=False, help_text='Mostrar en el banner de la página de inicio.')
 
-    # Reemplaza el "manager" por defecto para tener los métodos de arriba.
+    # Para poder usar Cancion.objects.disponibles(), etc.
     objects = CancionQuerySet.as_manager()
 
     class Meta:
-        db_table = 'cancion'                 # Nombre real de la tabla en MySQL
-        verbose_name = 'canción'             # Nombre en el panel de administración
+        db_table = 'cancion'
+        verbose_name = 'canción'
         verbose_name_plural = 'canciones'
-        ordering = ['artista', 'titulo']     # Orden por defecto en las consultas
+        ordering = ['artista', 'titulo']
 
     def __str__(self):
-        # Texto con el que se muestra el objeto (admin, consola, plantillas).
         return f'{self.titulo} - {self.artista}'
 
     @property
     def url_portada(self):
-        """Dirección de la portada: archivo subido por el admin o, si no hay, la URL externa."""
+        """La portada subida o, si no hay, la de iTunes."""
         return self.portada.url if self.portada else self.portada_url
 
     @property
     def url_muestra(self):
-        """Dirección de la muestra de audio: archivo subido o URL externa ('' si no tiene)."""
+        """La muestra subida o la de iTunes."""
         return self.muestra.url if self.muestra else self.muestra_url
 
     @property
     def duracion_texto(self):
-        """Duración en formato m:ss (por ejemplo 3:45) para mostrar en pantalla."""
+        """Duración como 3:45."""
         segundos = int(self.duracion.total_seconds())
         return f'{segundos // 60}:{segundos % 60:02d}'
 
 
-# =====================================================================
 # CUPÓN DE DESCUENTO
-# =====================================================================
 class Cupon(models.Model):
-    """
-    Código de descuento que crea el administrador (tabla 'cupon').
-    El cliente lo escribe en el carrito y se descuenta un porcentaje del subtotal.
-    """
+    """Cupón de descuento que crea el admin. Descuenta un porcentaje del subtotal."""
 
-    # unique=True: no puede haber dos cupones con el mismo código.
+    # No puede haber dos cupones con el mismo código
     codigo = models.CharField('código', max_length=30, unique=True,
                               help_text='Se guarda en MAYÚSCULAS. Ej: ELECTRO10')
     descripcion = models.CharField('descripción', max_length=150, blank=True)
-    # Los validadores limitan el valor permitido (entre 1 % y 90 %).
+    # Entre 1 % y 90 %
     porcentaje = models.PositiveSmallIntegerField(
         'porcentaje de descuento', validators=[MinValueValidator(1), MaxValueValidator(90)]
     )
@@ -211,16 +154,16 @@ class Cupon(models.Model):
         return f'{self.codigo} (-{self.porcentaje}%)'
 
     def save(self, *args, **kwargs):
-        self.codigo = self.codigo.strip().upper()   # "electro10 " -> "ELECTRO10"
+        self.codigo = self.codigo.strip().upper()   # siempre en mayúsculas
         super().save(*args, **kwargs)
 
     @property
     def usos(self):
-        """Cuántos pedidos PAGADOS usaron este cupón."""
+        """Pedidos pagados que usaron el cupón."""
         return self.pedidos.filter(estado=Pedido.Estado.PAGADO).count()
 
     def validar(self):
-        """Lanza ValidationError con el motivo si el cupón no se puede usar hoy."""
+        """Revisa que el cupón esté activo, no esté vencido y tenga usos. Si no, lanza el error."""
         if not self.activo:
             raise ValidationError('Este cupón no está activo.')
         if self.fecha_fin and self.fecha_fin < timezone.localdate():
@@ -229,31 +172,23 @@ class Cupon(models.Model):
             raise ValidationError('Este cupón ya alcanzó su límite de usos.')
 
 
-# =====================================================================
 # PEDIDO
-# =====================================================================
 class Pedido(models.Model):
-    """
-    Una compra de un usuario (tabla 'pedido').
-
-    Mientras está PENDIENTE funciona como CARRITO de compras.
-    """
+    """Compra de un usuario. Mientras está PENDIENTE es el carrito."""
 
     class Estado(models.TextChoices):
-        # Valor guardado en la BD  /  texto que ve el usuario
         PENDIENTE = 'PENDIENTE', 'Pendiente'
         PAGADO = 'PAGADO', 'Pagado'
         CANCELADO = 'CANCELADO', 'Cancelado'
 
-    # PROTECT: no deja borrar un usuario que tenga pedidos (historial contable).
+    # PROTECT: no deja borrar un usuario que tenga pedidos
     usuario = models.ForeignKey(User, on_delete=models.PROTECT, related_name='pedidos')
-    # auto_now_add: se llena solo con la fecha/hora en que se crea.
     fecha_pedido = models.DateTimeField('fecha del pedido', auto_now_add=True)
     estado = models.CharField(max_length=15, choices=Estado.choices, default=Estado.PENDIENTE)
-    # SET_NULL: si el admin borra el cupón, el pedido se conserva sin cupón.
+    # Si se borra el cupón el pedido queda sin cupón
     cupon = models.ForeignKey(Cupon, on_delete=models.SET_NULL, null=True, blank=True,
                               related_name='pedidos', verbose_name='cupón')
-    # Montos: subtotal (suma de canciones) - descuento (cupón) = total a pagar.
+    # total = subtotal - descuento
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     descuento = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -262,17 +197,14 @@ class Pedido(models.Model):
         db_table = 'pedido'
         verbose_name = 'pedido'
         verbose_name_plural = 'pedidos'
-        ordering = ['-fecha_pedido']         # El más reciente primero
+        ordering = ['-fecha_pedido']         # los más nuevos primero
 
     def __str__(self):
         return f'Pedido #{self.id} - {self.usuario.username}'
 
     @classmethod
     def carrito_de(cls, usuario):
-        """
-        Devuelve el carrito (pedido PENDIENTE) del usuario; si no tiene,
-        lo crea. Así cada usuario tiene como máximo un carrito abierto.
-        """
+        """Devuelve el carrito del usuario y si no tiene lo crea (solo hay uno)."""
         carrito = cls.objects.filter(usuario=usuario, estado=cls.Estado.PENDIENTE).first()
         if carrito is None:
             carrito = cls.objects.create(usuario=usuario)
@@ -280,21 +212,18 @@ class Pedido(models.Model):
 
     @property
     def numero_factura(self):
-        """Número de comprobante con formato fijo: pedido 7 -> FAC-000007."""
+        """Ej: pedido 7 -> FAC-000007"""
         return f'FAC-{self.id:06d}'
 
     def recalcular_total(self):
         """
-        Calcula y guarda subtotal, descuento y total:
-            subtotal  = suma de los precios de las canciones
-            descuento = subtotal x porcentaje del cupón / 100 (redondeado al peso)
-            total     = subtotal - descuento
+        Subtotal = suma de los precios, descuento = subtotal x % del cupón,
+        total = subtotal - descuento. La suma la hace MySQL con aggregate.
         """
-        # aggregate(Sum(...)) hace la suma dentro de MySQL (una sola consulta).
         suma = self.detalles.aggregate(total=Sum('precio_unitario'))['total']
-        self.subtotal = suma or Decimal('0')      # Si no hay líneas, la suma es None -> 0
+        self.subtotal = suma or Decimal('0')      # si está vacío la suma da None
         if self.cupon:
-            # quantize(Decimal('1')) redondea a pesos enteros (sin centavos).
+            # redondeado a pesos, sin centavos
             self.descuento = (self.subtotal * self.cupon.porcentaje / 100).quantize(Decimal('1'))
         else:
             self.descuento = Decimal('0')
@@ -302,10 +231,7 @@ class Pedido(models.Model):
         self.save(update_fields=['subtotal', 'descuento', 'total'])
 
     def aplicar_cupon(self, codigo):
-        """
-        Aplica un cupón al carrito a partir del código que escribió el cliente.
-        Lanza ValidationError si el código no existe o no es válido.
-        """
+        """Busca el cupón por el código, lo valida y recalcula el total."""
         cupon = Cupon.objects.filter(codigo__iexact=codigo.strip()).first()
         if cupon is None:
             raise ValidationError('Ese código de cupón no existe.')
@@ -322,12 +248,8 @@ class Pedido(models.Model):
 
     def pagar(self):
         """
-        Confirma la compra: el carrito pasa a PAGADO.
-
-        Nota: el pago es SIMULADO (no hay pasarela real como PSE o tarjeta).
-        Antes de pagar se valida que el carrito tenga canciones y que todas
-        sigan disponibles. Si algo falla se lanza ValidationError, y la
-        vista muestra el mensaje al usuario.
+        Paga el carrito (el pago es simulado). Antes revisa que tenga canciones
+        y que sigan disponibles.
         """
         if self.estado != self.Estado.PENDIENTE:
             raise ValidationError('Este pedido ya fue procesado.')
@@ -343,7 +265,7 @@ class Pedido(models.Model):
                 + ', '.join(retiradas)
             )
 
-        # El cupón pudo vencer o agotarse desde que se aplicó: se revisa otra vez.
+        # Reviso otra vez el cupón por si se venció mientras tanto
         if self.cupon:
             try:
                 self.cupon.validar()
@@ -356,26 +278,20 @@ class Pedido(models.Model):
         self.save(update_fields=['estado'])
 
 
-# =====================================================================
 # DETALLE DEL PEDIDO
-# =====================================================================
 class DetallePedido(models.Model):
     """
-    Una línea de un pedido: qué canción y a qué precio (tabla 'detalle_pedido').
-
-    Se guarda el precio_unitario aparte del precio de la canción para que,
-    si el administrador cambia el precio después, el pedido conserve el
-    precio con el que se compró.
+    Una canción dentro de un pedido. Guardo el precio de ese momento para que
+    la factura no cambie si después cambian el precio.
     """
 
-    # CASCADE: si se borra el pedido, se borran sus líneas.
+    # Si se borra el pedido se borran sus detalles
     pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
-    # PROTECT: no se puede borrar una canción que ya se vendió.
+    # No deja borrar una canción que ya se vendió
     cancion = models.ForeignKey(
         Cancion, on_delete=models.PROTECT, related_name='ventas', verbose_name='canción'
     )
-    # blank=True: en los formularios (admin) se puede dejar vacío y se toma
-    # automáticamente el precio actual de la canción (ver clean() y save()).
+    # Si se deja vacío toma el precio actual de la canción
     precio_unitario = models.DecimalField(
         'precio unitario', max_digits=10, decimal_places=2, blank=True,
         help_text='Déjalo vacío para usar el precio actual de la canción.',
@@ -385,20 +301,15 @@ class DetallePedido(models.Model):
         db_table = 'detalle_pedido'
         verbose_name = 'detalle de pedido'
         verbose_name_plural = 'detalles de pedido'
-        # Una misma canción no puede estar dos veces en el mismo pedido.
+        # La misma canción no puede estar dos veces en un pedido
         unique_together = ('pedido', 'cancion')
 
     def __str__(self):
         return f'{self.cancion.titulo} (${self.precio_unitario})'
 
     def clean(self):
-        """
-        Reglas de negocio que se revisan antes de guardar.
-        Django llama a clean() desde full_clean() (ver save()).
-        """
-        # Si en el formulario falta la canción o el pedido, Django ya muestra
-        # "Este campo es obligatorio"; aquí no hay nada más que revisar.
-        # (Se usa cancion_id porque self.cancion lanzaría un error si está vacío.)
+        """Reglas: la canción tiene que estar disponible y no comprada antes."""
+        # Si falta la canción o el pedido Django ya muestra el error
         if self.cancion_id is None or self.pedido_id is None:
             return
 
@@ -413,31 +324,22 @@ class DetallePedido(models.Model):
             raise ValidationError(f'Ya compraste "{self.cancion.titulo}"; está en tu biblioteca.')
 
     def save(self, *args, **kwargs):
-        # 1) Si no se indicó precio, se toma el precio actual de la canción.
-        #    (Esto va ANTES de full_clean porque el precio es obligatorio.)
+        # Si no tiene precio le pongo el de la canción (antes de validar)
         if self.precio_unitario is None:
             self.precio_unitario = self.cancion.precio
-        # 2) full_clean() valida campos, unique_together y llama a clean().
-        #    Así las reglas se cumplen sin importar desde dónde se guarde
-        #    (vista, admin, consola o pruebas).
+        # full_clean llama a clean(), así las reglas se cumplen desde donde se guarde
         self.full_clean()
         super().save(*args, **kwargs)
 
 
-# =====================================================================
 # PLAYLIST
-# =====================================================================
 class Playlist(models.Model):
-    """
-    Lista de reproducción que arma un usuario con canciones de SU
-    biblioteca (solo canciones que ya compró). Tabla 'playlist'.
-    """
+    """Playlist del usuario con canciones que ya compró."""
 
-    # CASCADE: si se borra el usuario, se borran sus playlists.
     usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='playlists')
     nombre = models.CharField(max_length=80)
     descripcion = models.CharField('descripción', max_length=200, blank=True)
-    # ManyToManyField = relación N a N. Django crea sola la tabla intermedia.
+    # Muchos a muchos
     canciones = models.ManyToManyField(Cancion, related_name='playlists', blank=True)
     fecha_creacion = models.DateTimeField('fecha de creación', auto_now_add=True)
 
@@ -446,7 +348,7 @@ class Playlist(models.Model):
         verbose_name = 'playlist'
         verbose_name_plural = 'playlists'
         ordering = ['nombre']
-        # Un usuario no puede tener dos playlists con el mismo nombre.
+        # No puede tener dos playlists con el mismo nombre
         constraints = [
             models.UniqueConstraint(fields=['usuario', 'nombre'], name='playlist_nombre_unico_por_usuario'),
         ]
@@ -455,11 +357,9 @@ class Playlist(models.Model):
         return f'{self.nombre} ({self.usuario.username})'
 
 
-# =====================================================================
-# FAVORITO (lista de deseos)
-# =====================================================================
+# FAVORITO
 class Favorito(models.Model):
-    """Canción que un usuario marcó con el corazón para comprarla después (tabla 'favorito')."""
+    """Canción marcada con ♥."""
 
     usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='favoritos')
     cancion = models.ForeignKey(Cancion, on_delete=models.CASCADE, related_name='favoritos',
@@ -479,14 +379,9 @@ class Favorito(models.Model):
         return f'{self.usuario.username} ♥ {self.cancion.titulo}'
 
 
-# =====================================================================
 # RESEÑA
-# =====================================================================
 class Resena(models.Model):
-    """
-    Calificación (1 a 5 estrellas) y comentario de una canción (tabla 'resena').
-    Solo puede reseñar quien compró la canción, y una sola vez (puede editarla).
-    """
+    """Reseña de 1 a 5 estrellas. Una por usuario y solo si compró la canción."""
 
     usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='resenas')
     cancion = models.ForeignKey(Cancion, on_delete=models.CASCADE, related_name='resenas',
@@ -495,7 +390,7 @@ class Resena(models.Model):
         'calificación', validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
     comentario = models.TextField(max_length=500, blank=True)
-    fecha = models.DateTimeField(auto_now=True)    # auto_now: se actualiza en cada edición
+    fecha = models.DateTimeField(auto_now=True)    # se actualiza al editar
 
     class Meta:
         db_table = 'resena'
@@ -510,7 +405,7 @@ class Resena(models.Model):
         return f'{self.cancion.titulo}: {self.calificacion}★ ({self.usuario.username})'
 
     def clean(self):
-        """Regla de negocio: solo reseña quien compró la canción."""
+        """Solo reseña quien compró la canción."""
         if self.usuario_id and self.cancion_id:
             if not Cancion.objects.compradas_por(self.usuario).filter(pk=self.cancion_id).exists():
                 raise ValidationError('Solo puedes reseñar canciones que compraste.')

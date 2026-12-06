@@ -1,10 +1,6 @@
 """
-Paquete de configuración del proyecto ElectroX.
-
-Django, por defecto, se conecta a MySQL con la librería 'mysqlclient'
-(módulo MySQLdb), que en Windows es difícil de instalar. En su lugar
-usamos PyMySQL (100 % Python) y le decimos que se haga pasar por
-MySQLdb. Esto se ejecuta antes que cualquier otra cosa del proyecto.
+Uso PyMySQL para conectarme a MySQL porque mysqlclient es difícil de
+instalar en Windows. Con esto Django lo usa como si fuera MySQLdb.
 """
 import pymysql
 

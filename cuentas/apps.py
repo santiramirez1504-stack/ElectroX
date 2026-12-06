@@ -1,4 +1,4 @@
-"""Configuración de la app 'cuentas' (Django la lee al arrancar)."""
+"""Configuración de la app cuentas."""
 from django.apps import AppConfig
 
 

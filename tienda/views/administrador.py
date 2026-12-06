@@ -1,9 +1,4 @@
-"""
-=====================================================================
- Vistas del ADMINISTRADOR: panel de ventas y archivos privados
-=====================================================================
-@staff_member_required envía al login del admin a quien no sea administrador.
-"""
+"""Vistas del administrador: panel de ventas y archivos privados."""
 from collections import OrderedDict
 from datetime import timedelta
 
@@ -20,13 +15,8 @@ from ..models import Cancion, Pedido
 @staff_member_required
 def archivo_privado_admin(request, nombre):
     """
-    Permite al ADMINISTRADOR escuchar un archivo privado (canción completa)
-    desde el formulario del admin, para revisar lo que subió.
-
-    'nombre' es la ruta dentro de la carpeta privada (canciones/x.wav).
-    El almacenamiento rechaza rutas con '..' que intenten salir de la
-    carpeta (SuspiciousFileOperation), así que no se puede leer otro
-    archivo del servidor.
+    Deja que el admin escuche la canción completa que subió. Si la ruta trae
+    '..' para salir de la carpeta, Django la rechaza.
     """
     almacenamiento = Cancion._meta.get_field('archivo').storage
     if not almacenamiento.exists(nombre):
@@ -36,15 +26,7 @@ def archivo_privado_admin(request, nombre):
 
 @staff_member_required
 def panel_ventas(request):
-    """
-    Resumen del negocio para el administrador:
-      - Indicadores: ingresos, pedidos pagados, clientes, canciones a la venta.
-      - Ventas de los últimos 6 meses (para la gráfica de barras).
-      - Las 5 canciones más vendidas.
-      - Los últimos 10 pedidos pagados.
-
-    @staff_member_required envía al login del admin a quien no sea administrador.
-    """
+    """Panel de ventas: cifras, ventas de 6 meses, top 5 y últimos pedidos."""
     pagados = Pedido.objects.filter(estado=Pedido.Estado.PAGADO)
 
     indicadores = {
@@ -52,20 +34,19 @@ def panel_ventas(request):
         'pedidos': pagados.count(),
         'clientes': User.objects.filter(is_staff=False).count(),
         'canciones': Cancion.objects.disponibles().count(),
-        # Total regalado con cupones en pedidos pagados
+        # lo que se ha descontado con cupones
         'descuentos': pagados.aggregate(total=Sum('descuento'))['total'] or 0,
     }
 
-    # --- Ventas por mes (últimos 6 meses) ---
-    # Se agrupa en Python (y no en SQL) para no depender de las tablas de
-    # zonas horarias de MySQL, que Laragon no trae instaladas.
+    # Ventas por mes. Lo agrupo en Python porque el MySQL de Laragon no
+    # tiene las tablas de zona horaria y en SQL fallaba.
     hoy = timezone.localdate()
     meses = OrderedDict()
     anio, mes = hoy.year, hoy.month
     for _ in range(6):
         meses[(anio, mes)] = 0
         anio, mes = (anio, mes - 1) if mes > 1 else (anio - 1, 12)
-    meses = OrderedDict(reversed(list(meses.items())))   # Del más antiguo al más reciente
+    meses = OrderedDict(reversed(list(meses.items())))   # del más viejo al más nuevo
 
     desde = timezone.now() - timedelta(days=186)
     for fecha, total in pagados.filter(fecha_pedido__gte=desde).values_list('fecha_pedido', 'total'):
@@ -75,12 +56,12 @@ def panel_ventas(request):
             meses[clave] += total
 
     nombres_mes = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-    maximo = max(meses.values()) or 1     # Evita dividir entre cero si no hay ventas
+    maximo = max(meses.values()) or 1     # para no dividir entre 0
     ventas_por_mes = [
         {
             'etiqueta': f'{nombres_mes[m - 1]} {a}',
             'total': total,
-            'porcentaje': int(total * 100 / maximo),   # Alto de la barra en la gráfica
+            'porcentaje': int(total * 100 / maximo),   # alto de la barra
         }
         for (a, m), total in meses.items()
     ]

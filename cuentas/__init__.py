@@ -1,1 +1,1 @@
-"""App 'cuentas': registro de clientes, inicio y cierre de sesión."""
+"""App cuentas: registro, login y logout."""

@@ -1,8 +1,4 @@
-"""
-=====================================================================
- Vistas de PEDIDOS: historial, detalle y factura
-=====================================================================
-"""
+"""Vistas de pedidos: historial, detalle y factura."""
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, render
@@ -12,7 +8,7 @@ from ..models import Pedido
 
 @login_required
 def mis_pedidos(request):
-    """Historial de pedidos del usuario (pagados y cancelados; el carrito no)."""
+    """Historial de pedidos (sin el carrito)."""
     pedidos = (
         Pedido.objects.filter(usuario=request.user)
         .exclude(estado=Pedido.Estado.PENDIENTE)
@@ -24,10 +20,8 @@ def mis_pedidos(request):
 @login_required
 def ver_pedido(request, pedido_id):
     """
-    Detalle de un pedido.
-
-    Se filtra por id Y por usuario: si alguien cambia el número en la URL
-    para ver el pedido de otra persona, recibe 404 (prueba CP-014 a).
+    Detalle de un pedido. Filtro también por usuario para que nadie vea
+    pedidos de otro cambiando el número en la URL (sale 404, CP-014).
     """
     pedido = get_object_or_404(Pedido, id=pedido_id, usuario=request.user)
     detalles = pedido.detalles.select_related('cancion')
@@ -37,14 +31,8 @@ def ver_pedido(request, pedido_id):
 @login_required
 def factura(request, pedido_id):
     """
-    Comprobante de compra imprimible. Solo existe para pedidos PAGADOS.
-
-    Es una página aparte (sin el menú de la tienda) pensada para imprimir:
-    el botón "Imprimir / Guardar PDF" abre el diálogo de impresión del
-    navegador, donde se puede elegir "Guardar como PDF". Así no se necesita
-    ninguna librería extra para generar PDF.
-
-    El administrador (is_staff) puede ver la factura de cualquier pedido.
+    Factura de un pedido pagado. Es una página sin menú para imprimirla o
+    guardarla en PDF desde el navegador. El admin puede ver todas.
     """
     filtros = {'id': pedido_id, 'estado': Pedido.Estado.PAGADO}
     if not request.user.is_staff:

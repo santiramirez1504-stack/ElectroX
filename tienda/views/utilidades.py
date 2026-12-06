@@ -1,7 +1,4 @@
-"""
-Funciones de apoyo que usan varias vistas (no son vistas: no reciben
-peticiones directamente).
-"""
+"""Funciones que uso en varias vistas."""
 from django.shortcuts import redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -10,15 +7,9 @@ from ..models import Cancion, DetallePedido, Pedido
 
 def estado_usuario(usuario):
     """
-    Devuelve un diccionario con tres conjuntos de id de canciones del usuario:
-        en_carrito  -> están en su carrito
-        compradas   -> están en su biblioteca
-        favoritos   -> las marcó con ♥
-
-    Las plantillas los usan para cambiar los botones de cada tarjeta
-    ("Agregar al carrito" / "En el carrito" / "Comprada", corazón lleno o vacío).
-    Uso en una vista:  render(..., {'canciones': ..., **estado_usuario(request.user)})
-    (los ** "desempacan" el diccionario dentro del otro).
+    Devuelve los id de las canciones que el usuario tiene en el carrito,
+    las que compró y sus favoritas. Con esto las plantillas saben qué botón
+    mostrar en cada tarjeta.
     """
     if not usuario.is_authenticated:
         return {'en_carrito': set(), 'compradas': set(), 'favoritos': set()}
@@ -35,9 +26,8 @@ def estado_usuario(usuario):
 
 def volver(request, por_defecto, *args):
     """
-    Redirige a la página de donde vino el usuario (campo oculto 'next' del
-    formulario). Se valida que 'next' sea una dirección de ESTE sitio para
-    evitar "open redirect" (que alguien redirija a una web maliciosa).
+    Regresa a la página de donde venía el usuario (campo next). Reviso que
+    next sea de este mismo sitio para que no lo manden a otra página.
     """
     destino = request.POST.get('next') or request.GET.get('next')
     if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):

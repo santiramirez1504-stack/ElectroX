@@ -1,15 +1,6 @@
 """
-=====================================================================
- ElectroX - Comando para probar el envío de correos
-=====================================================================
-
-Uso:
+Comando para probar que el correo funciona:
     py -3.15 manage.py probar_correo destino@gmail.com
-
-Envía un correo de prueba y explica el resultado:
-  - Si no hay credenciales en .env, avisa que está en modo consola.
-  - Si Gmail rechaza el usuario o la contraseña, explica cómo corregirlo.
-  - Si todo sale bien, el correo debe llegar en menos de un minuto.
 """
 import smtplib
 import socket

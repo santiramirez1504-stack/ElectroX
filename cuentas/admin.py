@@ -1,12 +1,6 @@
 """
-=====================================================================
- ElectroX - Usuarios en el panel de administración (cuentas/admin.py)
-=====================================================================
-
-Django ya registra el modelo User con su propio UserAdmin. Aquí lo
-"des-registramos" y lo volvemos a registrar con una versión extendida
-(herencia) que agrega columnas útiles para la tienda: tipo de usuario,
-cuántas compras pagadas tiene y cuánto ha gastado.
+Cambio el admin de usuarios de Django para agregar columnas: tipo de
+usuario, cuántas compras tiene y cuánto ha gastado.
 """
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin

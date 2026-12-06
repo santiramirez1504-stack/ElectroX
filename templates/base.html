@@ -1,7 +1,5 @@
 {% comment %}
-=====================================================================
  ElectroX - Plantilla base (templates/base.html)
-=====================================================================
  Esta es la plantilla "madre". Todas las pantallas empiezan con
      {% extends 'base.html' %}
  y solo rellenan los bloques que cambian:
@@ -40,7 +38,7 @@
 </head>
 <body>
 
-    {# ================= 1. ENCABEZADO ================= #}
+    {# 1. ENCABEZADO #}
     <header class="menu">
         <a href="{% url 'inicio' %}" class="logo" aria-label="ElectroX, ir al inicio">
             <img src="{% static 'img/logo.svg' %}" alt="" width="34" height="34">
@@ -116,7 +114,7 @@
     </header>
 
     <main class="contenedor" id="contenido">
-        {# ================= 2. MENSAJES FLASH ================= #}
+        {# 2. MENSAJES FLASH #}
         {# message.tags vale success / error / info, y define el color del aviso #}
         {% if messages %}
             <ul class="mensajes" role="status">
@@ -129,11 +127,11 @@
             </ul>
         {% endif %}
 
-        {# ================= 3. CONTENIDO DE CADA PÁGINA ================= #}
+        {# 3. CONTENIDO DE CADA PÁGINA #}
         {% block contenido %}{% endblock %}
     </main>
 
-    {# ================= 4. PIE DE PÁGINA ================= #}
+    {# 4. PIE DE PÁGINA #}
     <footer class="pie">
         <div class="pie-columnas">
             <div class="pie-marca">
@@ -164,7 +162,7 @@
         <p class="pie-legal">&copy; {% now "Y" %} ElectroX &middot; Proyecto formativo ADSO - SENA &middot; Muestras de audio y portadas de canciones reales: Apple Music / iTunes.</p>
     </footer>
 
-    {# ================= 5. REPRODUCTOR GLOBAL ================= #}
+    {# 5. REPRODUCTOR GLOBAL #}
     {# hidden: oculto hasta que se presione un botón ▶. Lo controla electrox.js #}
     <div class="reproductor" id="reproductor" hidden>
         <div class="rep-cancion">

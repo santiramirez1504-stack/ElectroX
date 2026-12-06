@@ -1,4 +1,3 @@
--- =====================================================================
 -- ElectroX - Estructura de la base de datos (MySQL 8.4)
 -- Proyecto formativo ADSO - Santiago Loaiza Ramirez - Ficha 3235904
 --
@@ -7,7 +6,6 @@
 -- (py manage.py migrate); este archivo sirve como documentacion y para
 -- crear la estructura directamente en MySQL si se necesita.
 -- Solo incluye las tablas del negocio y auth_user (usuarios).
--- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS ElectroX CHARACTER SET utf8mb4;
 USE ElectroX;

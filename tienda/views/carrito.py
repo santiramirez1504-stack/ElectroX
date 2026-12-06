@@ -1,11 +1,6 @@
 """
-=====================================================================
- Vistas del CARRITO: agregar, ver, quitar, vaciar, cupones y pagar
-=====================================================================
-El carrito es el pedido PENDIENTE del usuario (ver models.py).
-Toda la lógica de negocio (validar, calcular totales, aplicar cupones,
-pagar) está en el modelo Pedido; las vistas solo la llaman y muestran
-mensajes. Así las reglas se cumplen igual desde la tienda y desde el admin.
+Vistas del carrito. El carrito es el pedido PENDIENTE del usuario. Los
+cálculos y las reglas están en el modelo Pedido, aquí solo los llamo.
 """
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -19,7 +14,7 @@ from .utilidades import volver
 
 
 def _carrito_abierto(usuario):
-    """Carrito (pedido PENDIENTE) del usuario, o None si no tiene."""
+    """Carrito del usuario o None."""
     return Pedido.objects.filter(usuario=usuario, estado=Pedido.Estado.PENDIENTE).first()
 
 
@@ -27,20 +22,14 @@ def _carrito_abierto(usuario):
 @require_POST
 def crear_pedido(request, cancion_id):
     """
-    Agrega una canción al carrito del usuario (botón "Agregar al carrito").
-
-    Pasos:
-      1. Busca la canción (404 si no existe).
-      2. Obtiene o crea el carrito (pedido PENDIENTE) del usuario.
-      3. Crea la línea DetallePedido; el modelo valida las reglas
-         (disponible, no repetida, no comprada antes).
-      4. Recalcula el total y muestra un mensaje.
+    Agrega una canción al carrito. El modelo revisa que esté disponible y
+    que no la haya comprado antes.
     """
     cancion = get_object_or_404(Cancion, id=cancion_id)
     carrito = Pedido.carrito_de(request.user)
 
     if carrito.detalles.filter(cancion=cancion).exists():
-        # Mensaje amable en vez del error técnico de unique_together.
+        # Para que salga un mensaje claro y no el error de la BD
         messages.info(request, f'"{cancion.titulo}" ya está en tu carrito.')
         return volver(request, 'lista_canciones')
 
@@ -49,7 +38,6 @@ def crear_pedido(request, cancion_id):
         carrito.recalcular_total()
         messages.success(request, f'"{cancion.titulo}" añadida a tu carrito.')
     except ValidationError as error:
-        # error.messages es una lista con los textos de las reglas que fallaron.
         messages.error(request, ' '.join(error.messages))
 
     return volver(request, 'lista_canciones')
@@ -59,8 +47,7 @@ def crear_pedido(request, cancion_id):
 def ver_carrito(request):
     """Canciones del carrito, subtotal, descuento del cupón y total."""
     carrito = _carrito_abierto(request.user)
-    # select_related('cancion') trae la canción en la MISMA consulta (JOIN),
-    # evitando una consulta extra por cada línea (problema "N+1").
+    # select_related trae la canción en la misma consulta
     detalles = carrito.detalles.select_related('cancion') if carrito else []
     return render(request, 'tienda/carrito.html', {
         'carrito': carrito,
@@ -72,12 +59,12 @@ def ver_carrito(request):
 @login_required
 @require_POST
 def quitar_del_carrito(request, detalle_id):
-    """Quita una canción del carrito. Solo puede tocar líneas de SU carrito pendiente."""
+    """Quita una canción del carrito (solo del suyo)."""
     detalle = get_object_or_404(
         DetallePedido,
         id=detalle_id,
-        pedido__usuario=request.user,              # seguridad: no se tocan carritos ajenos
-        pedido__estado=Pedido.Estado.PENDIENTE,    # no se modifican pedidos ya pagados
+        pedido__usuario=request.user,              # que sea su carrito
+        pedido__estado=Pedido.Estado.PENDIENTE,    # y que no esté pagado
     )
     carrito = detalle.pedido
     titulo = detalle.cancion.titulo
@@ -90,11 +77,11 @@ def quitar_del_carrito(request, detalle_id):
 @login_required
 @require_POST
 def vaciar_carrito(request):
-    """Quita todas las canciones del carrito de una vez (y el cupón)."""
+    """Vacía el carrito y quita el cupón."""
     carrito = _carrito_abierto(request.user)
     if carrito:
         carrito.detalles.all().delete()
-        carrito.quitar_cupon()          # También recalcula el total
+        carrito.quitar_cupon()          # esto también recalcula el total
         messages.success(request, 'Tu carrito quedó vacío.')
     return redirect('ver_carrito')
 
@@ -102,7 +89,7 @@ def vaciar_carrito(request):
 @login_required
 @require_POST
 def aplicar_cupon(request):
-    """Aplica el código de descuento que el cliente escribió en el carrito."""
+    """Aplica el cupón que escribió el cliente."""
     carrito = _carrito_abierto(request.user)
     formulario = CuponForm(request.POST)
     if carrito is None or not carrito.detalles.exists():
@@ -131,17 +118,14 @@ def quitar_cupon(request):
 @login_required
 @require_POST
 def pagar_carrito(request):
-    """
-    Confirma la compra del carrito (pago simulado).
-    Si sale bien, las canciones pasan a la biblioteca del usuario.
-    """
+    """Paga el carrito (pago simulado) y las canciones pasan a la biblioteca."""
     carrito = _carrito_abierto(request.user)
     if carrito is None:
         messages.error(request, 'Tu carrito está vacío.')
         return redirect('ver_carrito')
 
     try:
-        carrito.pagar()      # Toda la regla de negocio está en el modelo
+        carrito.pagar()      # las validaciones están en el modelo
     except ValidationError as error:
         messages.error(request, ' '.join(error.messages))
         return redirect('ver_carrito')

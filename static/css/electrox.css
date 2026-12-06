@@ -1,6 +1,5 @@
-/* =====================================================================
+/*
    ElectroX - Hoja de estilos de la tienda (static/css/electrox.css)
-   =====================================================================
    Organización:
      1. Variables de color (identidad visual de la marca)
      2. Base (cuerpo, tipografía, enlaces, accesibilidad)
@@ -19,9 +18,9 @@
 
    Accesibilidad (RNF4): textos claros sobre fondo oscuro con buen
    contraste, botones de al menos 40 px de alto y foco visible.
-   ===================================================================== */
+   */
 
-/* ---------- 1. Variables ---------- */
+/* 1. Variables */
 /* Se definen una vez y se reutilizan con var(--nombre). Para cambiar
    el color de toda la tienda basta con cambiar este bloque. */
 :root {
@@ -43,7 +42,7 @@
     --degradado: linear-gradient(135deg, #8b5cf6, #22d3ee);
 }
 
-/* ---------- 2. Base ---------- */
+/* 2. Base */
 * { box-sizing: border-box; }   /* el ancho incluye relleno y borde */
 html { scroll-behavior: smooth; }
 
@@ -80,7 +79,7 @@ img { max-width: 100%; }
 
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 
-/* ---------- 3. Encabezado y pie ---------- */
+/* 3. Encabezado y pie */
 .menu {
     display: flex;
     align-items: center;
@@ -175,7 +174,7 @@ img { max-width: 100%; }
     border-top: 1px solid var(--borde); color: var(--texto-suave); font-size: .82rem; text-align: center;
 }
 
-/* ---------- 4. Botones ---------- */
+/* 4. Botones */
 .boton {
     display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
     min-height: 40px; padding: .5rem 1.1rem;
@@ -196,7 +195,7 @@ img { max-width: 100%; }
 .boton-bloque { width: 100%; }
 .enlace-boton { background: none; border: 0; color: var(--acento); cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
 
-/* ---------- 5. Mensajes y estados ---------- */
+/* 5. Mensajes y estados */
 .mensajes { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .5rem; }
 .mensaje {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -219,7 +218,7 @@ img { max-width: 100%; }
 .nota, .resultado { color: var(--texto-suave); font-size: .95rem; }
 .etiqueta-texto { color: var(--acento) !important; font-size: .8rem !important; }
 
-/* ---------- 6. Portada ---------- */
+/* 6. Portada */
 .banner {
     display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center;
     padding: 2.5rem; border-radius: 20px; margin-bottom: 1.5rem;
@@ -271,7 +270,7 @@ img { max-width: 100%; }
 .beneficios div { display: flex; flex-direction: column; gap: .2rem; padding-left: .9rem; border-left: 3px solid var(--primario); }
 .beneficios span { color: var(--texto-suave); font-size: .9rem; }
 
-/* ---------- 7. Tarjetas ---------- */
+/* 7. Tarjetas */
 /* Grilla: tantas columnas de mínimo 200 px como quepan */
 .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.1rem; }
 
@@ -358,7 +357,7 @@ img.portada { display: block; background: var(--superficie-2); }
 .estrellas { color: var(--dorado); letter-spacing: 1px; }
 .calificacion-grande { font-size: 1.15rem; margin-bottom: 1rem; }
 
-/* ---------- 8. Catálogo ---------- */
+/* 8. Catálogo */
 .filtros {
     display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end;
     padding: 1rem; margin-bottom: 1.5rem;
@@ -386,7 +385,7 @@ img.portada { display: block; background: var(--superficie-2); }
 .buscador { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .buscador select, .buscador input { flex: 1 1 260px; }
 
-/* ---------- 9. Ficha, reseñas y artista ---------- */
+/* 9. Ficha, reseñas y artista */
 .migas { color: var(--texto-suave); font-size: .9rem; margin: 0 0 1rem; }
 .migas a { text-decoration: none; }
 
@@ -438,7 +437,7 @@ img.portada { display: block; background: var(--superficie-2); }
 .cabecera-artista h1 { font-size: 2.6rem; margin: 0 0 .2rem; }
 .cabecera-artista p { margin: 0 0 1rem; color: #e5e1ff; }
 
-/* ---------- 10. Listas, carrito, tablas, indicadores ---------- */
+/* 10. Listas, carrito, tablas, indicadores */
 .encabezado { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .encabezado h1 { margin: 0; }
 .encabezado .acciones-carrito { margin: 0; }
@@ -517,7 +516,7 @@ select.select-chico { min-height: 32px; padding: .2rem .5rem; font-size: .9rem; 
 .grafica-valor { font-size: .8rem; color: var(--texto-suave); white-space: nowrap; }
 .grafica-etiqueta { font-size: .85rem; }
 
-/* ---------- 11. Formularios ---------- */
+/* 11. Formularios */
 input[type="text"], input[type="search"], input[type="email"], input[type="password"],
 input[type="number"], select, textarea {
     min-height: 42px; padding: .5rem .8rem;
@@ -539,7 +538,7 @@ textarea { resize: vertical; width: 100%; }
 .error-campo { margin: 0; color: var(--peligro); font-size: .9rem; }
 .ayuda { margin: 0; color: var(--texto-suave); font-size: .85rem; }
 
-/* ---------- 12. Reproductor global ---------- */
+/* 12. Reproductor global */
 .reproductor {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     display: grid; grid-template-columns: minmax(180px, 1fr) auto minmax(200px, 2fr) 110px auto;
@@ -566,7 +565,7 @@ textarea { resize: vertical; width: 100%; }
 .rep-volumen { width: 100%; }
 .rep-cerrar { font-size: 1.5rem; color: var(--texto-suave); }
 
-/* ---------- 13. Ayuda ---------- */
+/* 13. Ayuda */
 .faq { display: grid; gap: .6rem; max-width: 820px; margin-bottom: 2rem; }
 .faq details { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0 1.2rem; }
 .faq summary { cursor: pointer; padding: 1rem 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
@@ -577,7 +576,7 @@ textarea { resize: vertical; width: 100%; }
 .contacto { margin-left: 0; }
 .contacto h2 { margin-top: 0; }
 
-/* ---------- 14. Celulares y tablets ---------- */
+/* 14. Celulares y tablets */
 /* Tablets: el menú pasa a modo hamburguesa */
 @media (max-width: 1080px) {
     .boton-menu { display: flex; }

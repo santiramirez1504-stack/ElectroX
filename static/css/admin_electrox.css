@@ -1,6 +1,5 @@
-/* =====================================================================
+/*
    ElectroX - Estilos del panel de administración (admin_electrox.css)
-   =====================================================================
    El admin de Django define sus colores con VARIABLES CSS (--primary,
    --body-bg, --link-fg, ...). En lugar de reescribir todo el admin,
    aquí solo cambiamos el valor de esas variables por los colores de la
@@ -16,9 +15,9 @@
      3. Módulos, tablas y formularios
      4. Componentes propios (indicadores, accesos, estados, miniaturas)
      5. Celulares
-   ===================================================================== */
+   */
 
-/* ---------- 1. Variables ---------- */
+/* 1. Variables */
 /* html[data-theme] cubre el caso de que el navegador tenga guardado el
    modo claro/oscuro de una visita anterior al admin original. */
 :root, html[data-theme="light"], html[data-theme="dark"], html[data-theme="auto"] {
@@ -86,7 +85,7 @@
     --font-family-primary: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* ---------- 2. Encabezado y logo ---------- */
+/* 2. Encabezado y logo */
 #header {
     border-bottom: 2px solid;
     border-image: linear-gradient(90deg, #8b5cf6, #22d3ee) 1;   /* línea degradada violeta -> cian */
@@ -105,7 +104,7 @@
 #user-tools a, #logout-form button { border-bottom-color: rgba(34, 211, 238, .4); }
 #user-tools a:hover, #logout-form button:hover { color: var(--accent); }
 
-/* ---------- 3. Módulos, tablas y formularios ---------- */
+/* 3. Módulos, tablas y formularios */
 .module, #changelist-filter, .dashboard #content-related {
     border-radius: 12px;
     overflow: hidden;
@@ -133,7 +132,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent) !importa
 #changelist-filter h2 { background: linear-gradient(90deg, #4c1d95, #2a2154); }
 #changelist-filter li.selected a { color: var(--accent); }
 
-/* ---------- 4. Componentes propios ---------- */
+/* 4. Componentes propios */
 /* Indicadores de la portada del admin */
 .ex-indicadores {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -180,7 +179,7 @@ a.ex-boton.ex-boton-secundario:hover { border-color: var(--accent); color: var(-
     padding: 16px; border-top: 1px solid var(--hairline-color);
 }
 
-/* ---------- 5. Celulares ---------- */
+/* 5. Celulares */
 @media (max-width: 767px) {
     .ex-logo { font-size: 1.3rem; }
     .ex-logo small { display: none; }

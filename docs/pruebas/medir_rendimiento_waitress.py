@@ -1,18 +1,9 @@
 """
-Medición de rendimiento del catálogo con waitress (servidor de producción).
+Mide el catálogo con waitress para cerrar la NC-002 (CP-020 b): 100 usuarios
+al mismo tiempo con 1000 canciones, cada respuesta en menos de 3 segundos.
+La prueba automática usa el servidor de desarrollo, que es más lento.
+Usa una base temporal (test_ElectroX), la real no se toca.
 
-Sirve para verificar la no conformidad NC-002 (caso de prueba CP-020 b):
-el catálogo debe responder en menos de 3 segundos con 100 usuarios
-simultáneos y 1000 canciones.
-
-La prueba automática CP-020 b usa el servidor de desarrollo de Django
-(LiveServerTestCase), que no está hecho para producción. Este script repite
-la misma medición, pero sirviendo ElectroX con waitress.
-
-No toca la base de datos real: crea una base temporal de pruebas
-(test_ElectroX), le carga 1000 canciones, mide y la borra al terminar.
-
-Uso (desde la carpeta del proyecto, con MySQL encendido en Laragon):
     py -3.15 docs/pruebas/medir_rendimiento_waitress.py
 """
 import logging
@@ -26,7 +17,7 @@ from decimal import Decimal
 from pathlib import Path
 from urllib.request import urlopen
 
-# Se agrega la carpeta del proyecto para poder importar la configuración de Django
+# Para poder importar la configuración de Django
 PROYECTO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROYECTO))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ElectroX.settings')
@@ -45,11 +36,11 @@ TOTAL_CANCIONES = 1000
 USUARIOS_SIMULTANEOS = 100
 LIMITE_SEGUNDOS = 3
 HILOS_WAITRESS = 8
-PUERTO = 0          # 0 = el sistema asigna un puerto libre (Windows reserva algunos rangos)
+PUERTO = 0          # 0 = cualquier puerto libre
 
 
 def cargar_canciones():
-    """Crea las mismas 1000 canciones que usa la prueba CP-020."""
+    """Las mismas 1000 canciones de la prueba CP-020."""
     from tienda.models import Cancion
     Cancion.objects.bulk_create([
         Cancion(
@@ -66,7 +57,7 @@ def cargar_canciones():
 
 
 def medir(url):
-    """Hace 100 peticiones al mismo tiempo y devuelve códigos y tiempos."""
+    """100 peticiones al mismo tiempo."""
     def visitar(_):
         inicio = time.perf_counter()
         with urlopen(url, timeout=30) as respuesta:
@@ -81,13 +72,11 @@ def medir(url):
 
 
 def main():
-    # waitress avisa cada vez que una petición queda en cola esperando un hilo
-    # libre ("Task queue depth is N"). Es normal con 100 usuarios y 8 hilos,
-    # así que se ocultan esos avisos para que solo se vea el resultado.
+    # Oculto los avisos de cola de waitress para que solo se vea el resultado
     logging.getLogger('waitress.queue').setLevel(logging.ERROR)
     setup_test_environment()
     nombre_original = connection.settings_dict['NAME']
-    # Crea test_ElectroX con todas las migraciones (la base real no se toca)
+    # Crea la base de pruebas
     connection.creation.create_test_db(verbosity=0, autoclobber=True)
     servidor = None
     try:
@@ -96,7 +85,7 @@ def main():
                                  threads=HILOS_WAITRESS, backlog=1024)
         threading.Thread(target=servidor.run, daemon=True).start()
         url = f'http://127.0.0.1:{servidor.effective_port}{reverse("lista_canciones")}'
-        urlopen(url, timeout=30).read()          # Primera visita para "calentar" el servidor
+        urlopen(url, timeout=30).read()          # primera visita para calentar
 
         resultados, total = medir(url)
         codigos = [c for c, _ in resultados]

@@ -1,38 +1,21 @@
 """
-=====================================================================
- ElectroX - Vistas de la tienda (paquete tienda/views/)
-=====================================================================
+Vistas de la tienda. Las separé en archivos por tema para que sea más fácil
+encontrarlas:
 
-Una VISTA es una función que recibe la petición del navegador
-(`request`) y devuelve una respuesta (normalmente una página HTML).
+    catalogo.py        inicio, catálogo, ficha de la canción, artista, ayuda
+    carrito.py         carrito, cupones y pago
+    biblioteca.py      biblioteca, descargas, playlists y favoritos
+    resenas.py         reseñas
+    pedidos.py         historial y factura
+    administrador.py   panel de ventas (solo admin)
+    utilidades.py      funciones que comparten varias vistas
 
-Flujo de una petición en Django (patrón MVT: Modelo - Vista - Template):
+Aquí las importo todas para usarlas en urls.py como views.inicio, etc.
 
-    Navegador --> urls.py --> VISTA --> consulta MODELOS (MySQL)
-                                  |
-                                  +--> llena una PLANTILLA HTML --> Navegador
-
-Las vistas están divididas en archivos por tema (modularización), para
-que cada archivo sea corto y fácil de entender:
-
-    utilidades.py      funciones de apoyo compartidas
-    catalogo.py        inicio, explorar, catálogo, ficha, artista, ayuda
-    carrito.py         agregar, ver, quitar, vaciar, cupones, pagar
-    biblioteca.py      biblioteca, escuchar/descargar, playlists, favoritos
-    resenas.py         calificar y comentar canciones
-    pedidos.py         historial, detalle y factura
-    administrador.py   panel de ventas y archivos privados (solo admin)
-
-Este __init__.py importa todas las vistas para que urls.py las pueda
-usar como `views.inicio`, `views.ver_carrito`, etc., sin importar en qué
-archivo estén.
-
-Decoradores usados en las vistas:
-    @login_required         -> si no hay sesión, envía al login (LOGIN_URL).
-    @require_POST           -> solo acepta formularios (POST). Las acciones que
-                               CAMBIAN datos nunca se hacen con un simple enlace
-                               (GET), así quedan protegidas por el token CSRF.
-    @staff_member_required  -> solo usuarios administradores (is_staff).
+Decoradores que uso:
+    @login_required         tiene que haber iniciado sesión
+    @require_POST           solo acepta formularios, así lo protege el CSRF
+    @staff_member_required  solo administradores
 """
 from .administrador import archivo_privado_admin, panel_ventas
 from .biblioteca import (

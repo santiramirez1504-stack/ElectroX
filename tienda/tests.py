@@ -345,8 +345,7 @@ class CP015PanelAdministracionTest(TestCase):
             reverse('admin:tienda_pedido_change', args=[pedido.id]),
             {
                 'estado': 'PAGADO',
-                # El formulario del pedido ahora incluye la tabla de sus canciones
-                # (inline); Django exige estos datos de control del formset.
+                # Datos que pide Django por la tabla de canciones del pedido
                 'detalles-TOTAL_FORMS': '0', 'detalles-INITIAL_FORMS': '0',
                 'detalles-MIN_NUM_FORMS': '0', 'detalles-MAX_NUM_FORMS': '1000',
             },
@@ -360,7 +359,7 @@ class CP015PanelAdministracionTest(TestCase):
 
 
 class ServidorConColaAmplia(ThreadedWSGIServer):
-    # runserver solo admite 10 conexiones en cola; un servidor de producción admite muchas más
+    # runserver solo deja 10 conexiones en cola, aquí le subo el límite
     request_queue_size = 128
 
 
@@ -398,13 +397,11 @@ class CP020RendimientoCatalogoTest(LiveServerTestCase):
             segundos = time.perf_counter() - inicio
 
         self.assertEqual(respuesta.status_code, 200)
-        # Tras corregir NC-002 el catálogo está paginado: se envía solo una
-        # página (12 canciones), pero el total de resultados sigue siendo 1000.
+        # Con la paginación solo llegan 12, pero el total sigue siendo 1000
         self.assertEqual(len(respuesta.context['canciones']), settings.CANCIONES_POR_PAGINA)
         self.assertEqual(respuesta.context['total_resultados'], self.TOTAL_CANCIONES)
         self.assertLess(segundos, self.LIMITE_SEGUNDOS)
-        # 4 consultas pequeñas: contar resultados, traer la página, calcular
-        # estrellas/ventas SOLO de esas 12 canciones y listar géneros
+        # 4 consultas: contar, traer la página, estadísticas de las 12 y géneros
         self.assertLessEqual(len(consultas), 4)
 
         print(
@@ -445,13 +442,9 @@ class CP020RendimientoCatalogoTest(LiveServerTestCase):
         self.assertLess(tiempos[-1], self.LIMITE_SEGUNDOS)
 
 
-# =====================================================================
-# PRUEBAS DE LAS FUNCIONES NUEVAS (registro, login, búsqueda, carrito
-# completo y biblioteca). Asígnales el número de caso (CP-xxx) que les
-# corresponda en tu plan de pruebas.
-# =====================================================================
+# REGISTRO, LOGIN, BÚSQUEDA, CARRITO Y BIBLIOTECA
 def crear_cancion_prueba(titulo, artista, genero='House', precio='4000.00', disponible=True):
-    """Ayuda para crear canciones en las pruebas sin repetir todos los campos."""
+    """Para crear canciones rápido en las pruebas."""
     return Cancion.objects.create(
         titulo=titulo, artista=artista, album='Álbum', genero=genero,
         precio=Decimal(precio), duracion=timedelta(minutes=4),
@@ -486,7 +479,7 @@ class RegistroDeUsuarioTest(TestCase):
         User.objects.create_user('otro', 'maria@correo.com', 'Otra12345!')
         respuesta = self.client.post(reverse('registro'), self.datos(password2='Diferente2026'))
 
-        self.assertEqual(respuesta.status_code, 200)   # Se queda en el formulario
+        self.assertEqual(respuesta.status_code, 200)   # se queda en el formulario
         self.assertFalse(User.objects.filter(username='maria').exists())
         self.assertContains(respuesta, 'Ya existe una cuenta con este correo.')
         print('\n  [Registro] correo repetido y contraseñas distintas -> rechazado con mensajes')
@@ -624,8 +617,7 @@ class CarritoCompletoTest(TestCase):
         print('\n  [Carrito] vaciar -> 0 canciones, total $0')
 
 
-# Carpeta temporal para los archivos que se suben durante las pruebas;
-# se borra al terminar (ver tearDownClass).
+# Carpeta temporal para los archivos de las pruebas, se borra al final
 CARPETA_PRUEBAS = tempfile.mkdtemp(prefix='electrox_pruebas_')
 
 
@@ -839,8 +831,7 @@ class PanelVentasTest(TestCase):
         self.assertEqual(respuesta.context['ventas_por_mes'][-1]['total'], Decimal('3500.00'))
         print(f'\n  [Panel] cliente -> rechazado | admin -> ingresos={respuesta.context["indicadores"]["ingresos"]}')
 
-        # Regresión: la lista y el formulario de pedidos del admin deben abrir con
-        # pedidos guardados (antes date_hierarchy fallaba con el MySQL de Laragon).
+        # Antes esto fallaba por date_hierarchy con el MySQL de Laragon
         self.assertEqual(self.client.get(reverse('admin:tienda_pedido_changelist')).status_code, 200)
         self.assertEqual(self.client.get(reverse('admin:tienda_pedido_change', args=[pedido.id])).status_code, 200)
 
@@ -898,7 +889,7 @@ class AdminCompletoTest(TestCase):
     def test_detalle_sin_cancion_muestra_error_y_no_falla(self):
         """CP-015 g: guardar un detalle sin canción muestra el error sin fallar"""
         respuesta = self.client.post(reverse('admin:tienda_detallepedido_add'), {'pedido': self.pedido.id})
-        self.assertEqual(respuesta.status_code, 200)        # Antes: error 500
+        self.assertEqual(respuesta.status_code, 200)        # antes daba error 500
         self.assertContains(respuesta, 'Este campo es obligatorio')
         print('\n  [Admin] detalle sin canción -> mensaje de campo obligatorio (sin error 500)')
 
@@ -941,10 +932,7 @@ class AdminCompletoTest(TestCase):
         print('\n  [Admin] intento de poner total=$1 a mano -> ignorado, sigue $3.500')
 
 
-# =====================================================================
-# TERCERA ETAPA: cupones, factura, favoritos, reseñas, catálogo avanzado
-# y canciones con portada/muestra externa (techno real de iTunes).
-# =====================================================================
+# CUPONES, FACTURA, FAVORITOS, RESEÑAS, CATÁLOGO Y CANCIONES DE ITUNES
 class CuponesTest(TestCase):
     """CP-016 | RF-15 Cupones: aplicar, rechazar inválidos y volver a validar al pagar."""
 
@@ -1171,10 +1159,8 @@ class PortadaYMuestraExternaTest(TestCase):
 class CP024RecorridoCompletoUsuarioNuevoTest(TestCase):
     """CP-024 | RF-01, RF-03, RF-05, RF-06, RF-15, RF-16 Recorrido completo de un usuario nuevo.
 
-    Reemplaza en lo funcional a CP-023 (cinco usuarios compran sin ayuda), que no se
-    pudo ejecutar por no contar con usuarios externos. Esta prueba NO mide usabilidad:
-    comprueba que todo el camino que haría una persona nueva funciona de principio a fin,
-    en orden y con la misma sesión, como lo haría desde el navegador.
+    La hice en vez de la CP-023 porque no tuve 5 personas para probar. No mide la
+    usabilidad, solo revisa que todo el camino de un usuario nuevo funcione.
     """
 
     def setUp(self):

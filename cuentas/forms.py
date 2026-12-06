@@ -1,16 +1,6 @@
 """
-=====================================================================
- ElectroX - Formularios de cuentas (cuentas/forms.py)
-=====================================================================
-
-Un "Form" de Django describe los campos de un formulario HTML y sabe:
-  - dibujarse en la plantilla,
-  - validar lo que escribió el usuario,
-  - mostrar los errores en español junto a cada campo.
-
-UserCreationForm (de Django) ya trae: usuario, contraseña y confirmación
-de contraseña, y aplica las reglas de AUTH_PASSWORD_VALIDATORS. Aquí lo
-EXTENDEMOS (herencia) para pedir también nombre y correo.
+Formularios de cuentas. RegistroForm hereda de UserCreationForm, que ya
+trae usuario y contraseñas, y le agrego nombre y correo.
 """
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
@@ -25,14 +15,11 @@ class RegistroForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = User
-        # Orden en que se muestran los campos (las contraseñas las agrega el padre).
+        # Las contraseñas ya vienen de UserCreationForm
         fields = ('username', 'first_name', 'email')
 
     def clean_email(self):
-        """
-        Validación extra: el correo no puede estar registrado.
-        Django llama automáticamente a clean_<campo>() al validar.
-        """
+        """Que el correo no esté registrado."""
         email = self.cleaned_data['email'].lower()
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('Ya existe una cuenta con este correo.')
@@ -40,7 +27,7 @@ class RegistroForm(UserCreationForm):
 
 
 class PerfilForm(forms.ModelForm):
-    """Editar los datos personales del usuario (no la contraseña)."""
+    """Editar nombre, apellido y correo."""
 
     email = forms.EmailField(label='Correo electrónico')
 
@@ -50,9 +37,8 @@ class PerfilForm(forms.ModelForm):
         labels = {'first_name': 'Nombre', 'last_name': 'Apellido'}
 
     def clean_email(self):
-        """El correo no puede pertenecer a OTRO usuario (el propio sí se permite)."""
+        """Que el correo no lo tenga otro usuario."""
         email = self.cleaned_data['email'].lower()
-        # self.instance es el usuario que se está editando; se excluye de la búsqueda.
         if User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError('Ese correo ya lo usa otra cuenta.')
         return email

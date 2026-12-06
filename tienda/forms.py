@@ -1,18 +1,11 @@
-"""
-=====================================================================
- ElectroX - Formularios de la tienda (tienda/forms.py)
-=====================================================================
-
-ModelForm = formulario construido automáticamente a partir de un modelo:
-toma los campos indicados en Meta.fields, con sus tipos y validaciones.
-"""
+"""Formularios de la tienda."""
 from django import forms
 
 from .models import Playlist, Resena
 
 
 class PlaylistForm(forms.ModelForm):
-    """Crear una playlist: solo pide nombre y descripción."""
+    """Crear una playlist."""
 
     class Meta:
         model = Playlist
@@ -23,7 +16,7 @@ class PlaylistForm(forms.ModelForm):
         }
 
     def __init__(self, *args, usuario=None, **kwargs):
-        # La vista nos pasa el usuario para poder validar nombres repetidos.
+        # Recibo el usuario para no dejar nombres repetidos
         super().__init__(*args, **kwargs)
         self.usuario = usuario
 
@@ -35,13 +28,13 @@ class PlaylistForm(forms.ModelForm):
 
 
 class ResenaForm(forms.ModelForm):
-    """Calificar una canción: estrellas (1 a 5) y comentario opcional."""
+    """Calificación de 1 a 5 estrellas y comentario."""
 
-    # RadioSelect dibuja un botón por opción; el CSS los convierte en estrellas.
+    # Con el CSS los radio se ven como estrellas
     calificacion = forms.TypedChoiceField(
         label='Tu calificación',
         choices=[(5, '5'), (4, '4'), (3, '3'), (2, '2'), (1, '1')],
-        coerce=int,                      # Convierte el texto "4" en el número 4
+        coerce=int,                      # pasa "4" a número
         widget=forms.RadioSelect(attrs={'class': 'estrellas-input'}),
     )
 
@@ -54,7 +47,7 @@ class ResenaForm(forms.ModelForm):
 
 
 class CuponForm(forms.Form):
-    """Campo para escribir un código de descuento en el carrito."""
+    """Código del cupón en el carrito."""
 
     codigo = forms.CharField(label='Cupón de descuento', max_length=30,
                              widget=forms.TextInput(attrs={'placeholder': 'Ej: ELECTRO10'}))

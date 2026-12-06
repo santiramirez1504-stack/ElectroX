@@ -1,8 +1,4 @@
-"""
-=====================================================================
- Vistas de RESEÑAS: calificar y comentar canciones compradas
-=====================================================================
-"""
+"""Vistas de reseñas: calificar y comentar canciones compradas."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect
@@ -16,11 +12,8 @@ from ..models import Cancion, Resena
 @require_POST
 def guardar_resena(request, cancion_id):
     """
-    Crea la reseña del usuario o, si ya tenía una, la actualiza.
-
-    Se le pasa al formulario una reseña con usuario y canción ya asignados
-    (instance=...), para que la validación del modelo (Resena.clean) pueda
-    revisar que el usuario sí compró la canción.
+    Crea la reseña o la actualiza si ya tenía una. Le paso al formulario la
+    reseña con usuario y canción para que Resena.clean revise que la compró.
     """
     cancion = get_object_or_404(Cancion, id=cancion_id)
     resena = Resena.objects.filter(usuario=request.user, cancion=cancion).first()
@@ -33,10 +26,10 @@ def guardar_resena(request, cancion_id):
         formulario.save()
         messages.success(request, '¡Gracias por tu reseña!' if nueva else 'Tu reseña se actualizó.')
     else:
-        # Junta todos los errores (de campos y generales) en un solo mensaje.
+        # Junto todos los errores en un solo mensaje
         errores = [e for lista in formulario.errors.values() for e in lista]
         messages.error(request, ' '.join(errores))
-    # '#resenas' hace que el navegador baje directo a la sección de reseñas.
+    # #resenas baja directo a la parte de reseñas
     return redirect(f'/cancion/{cancion.id}/#resenas')
 
 
