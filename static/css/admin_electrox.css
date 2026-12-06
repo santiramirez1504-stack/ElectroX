@@ -1,25 +1,8 @@
-/*
-   ElectroX - Estilos del panel de administración (admin_electrox.css)
-   El admin de Django define sus colores con VARIABLES CSS (--primary,
-   --body-bg, --link-fg, ...). En lugar de reescribir todo el admin,
-   aquí solo cambiamos el valor de esas variables por los colores de la
-   tienda (los mismos de electrox.css). Así cambian a la vez: menú,
-   tablas, formularios, botones, filtros, mensajes y página de login.
-
-   Se carga desde templates/admin/base_site.html (bloque extrastyle),
-   DESPUÉS de los estilos del admin, por eso nuestros valores ganan.
-
-   Organización:
-     1. Variables (paleta ElectroX aplicada al admin)
-     2. Encabezado y logo
-     3. Módulos, tablas y formularios
-     4. Componentes propios (indicadores, accesos, estados, miniaturas)
-     5. Celulares
-   */
+/* Estilos del admin. Cambio las variables de colores de Django por los de
+   la tienda. Se carga después de los estilos del admin para que ganen. */
 
 /* 1. Variables */
-/* html[data-theme] cubre el caso de que el navegador tenga guardado el
-   modo claro/oscuro de una visita anterior al admin original. */
+/* data-theme por si el navegador tiene guardado el modo claro/oscuro */
 :root, html[data-theme="light"], html[data-theme="dark"], html[data-theme="auto"] {
     color-scheme: dark;
 
@@ -52,7 +35,7 @@
 
     --error-fg: #f87171;
 
-    /* Mensajes: fondos oscuros + íconos claros del propio admin */
+    /* Mensajes */
     --message-debug-bg: #2a2548;
     --message-debug-icon: url("../admin/img/icon-debug-dark.svg");
     --message-info-bg: #123a5a;
@@ -69,7 +52,7 @@
     --selected-row: #2e1f5e;       /* fila marcada con la casilla */
 
     --button-fg: #ffffff;
-    --button-bg: #8b5cf6;          /* violeta eléctrico, igual que la tienda */
+    --button-bg: #8b5cf6;          /* violeta eléctrico */
     --button-hover-bg: #7c3aed;
     --default-button-bg: #7c3aed;  /* botón "Guardar" */
     --default-button-hover-bg: #8b5cf6;
@@ -133,7 +116,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent) !importa
 #changelist-filter li.selected a { color: var(--accent); }
 
 /* 4. Componentes propios */
-/* Indicadores de la portada del admin */
+/* Cifras del inicio del admin */
 .ex-indicadores {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px; margin-bottom: 16px;
@@ -157,13 +140,13 @@ a.ex-boton:hover { background: var(--button-hover-bg); color: #ffffff; }
 a.ex-boton.ex-boton-secundario { background: transparent; border: 1px solid var(--border-color); color: var(--body-fg); }
 a.ex-boton.ex-boton-secundario:hover { border-color: var(--accent); color: var(--accent); }
 
-/* Estado de pedidos y tipo de usuario como etiquetas de color */
+/* Etiquetas de color del estado y tipo de usuario */
 .ex-estado { padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
 .ex-estado-pagado { background: rgba(34, 197, 94, .15); color: #4ade80; }
 .ex-estado-pendiente { background: rgba(34, 211, 238, .15); color: #22d3ee; }
 .ex-estado-cancelado { background: rgba(239, 68, 68, .15); color: #f87171; }
 
-/* Miniatura de la portada en la lista de canciones */
+/* Miniatura de la portada */
 .ex-miniatura {
     width: 40px; height: 40px; border-radius: 6px; object-fit: cover;
     display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;

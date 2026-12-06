@@ -1,27 +1,13 @@
 {% extends "admin/base.html" %}
 {% comment %}
- ElectroX - Plantilla base del ADMIN (templates/admin/base_site.html)
- Django busca primero las plantillas en templates/ (DIRS en settings.py)
- y después en las apps. Por eso, al crear un archivo con el MISMO nombre
- que la plantilla del admin (admin/base_site.html), el nuestro la
- reemplaza. Todas las páginas del admin (login, listas, formularios)
- heredan de aquí, así que basta este archivo para cambiar su apariencia.
-
- Bloques que se reemplazan:
-   title            texto de la pestaña del navegador
-   dark-mode-vars   se quita el modo claro/oscuro de Django: el admin
-                    usa siempre los colores de ElectroX
-   extrastyle       agrega nuestra hoja de estilos admin_electrox.css
-   branding         logo "ElectroX" igual al de la tienda
-   userlinks        enlaces de la esquina: Ver tienda, Panel de ventas,
-                    Cambiar contraseña, Cerrar sesión
-   footer           pie de página
+ Base del admin. Como tiene el mismo nombre que la de Django, la reemplaza
+ y así cambio el diseño de todo el admin con los colores de ElectroX.
 {% endcomment %}
 {% load i18n static %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | ElectroX Admin{% endblock %}
 
-{# Sin modo claro/oscuro de Django: un solo tema, el de la marca #}
+{# Quito el modo claro/oscuro de Django #}
 {% block dark-mode-vars %}{% endblock %}
 
 {% block extrastyle %}

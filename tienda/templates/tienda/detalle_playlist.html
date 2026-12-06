@@ -1,10 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- DETALLE DE PLAYLIST (vista: ver_playlist, ruta /playlists/<id>/)
- Canciones de la playlist con reproductor y botón para quitar, más un
- formulario para agregar canciones de la biblioteca que aún no están.
- Al final, botón para eliminar la playlist (pide confirmación con
- onsubmit="return confirm(...)", un diálogo del navegador).
+ Canciones de la playlist, agregar y quitar canciones y eliminarla.
 {% endcomment %}
 
 {% block titulo %}{{ playlist.nombre }}{% endblock %}

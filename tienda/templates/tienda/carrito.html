@@ -1,9 +1,7 @@
 {% extends 'base.html' %}
 {% comment %}
- Pantalla 4 - CARRITO DE COMPRAS (vista: carrito.ver_carrito)
- Izquierda: canciones del carrito (con ▶ para escuchar y botón Quitar).
- Derecha: resumen con cupón de descuento, subtotal, descuento, total y Pagar.
- Cada acción es un formulario POST con {% csrf_token %} (protección CSRF).
+ Carrito: a la izquierda las canciones y a la derecha el cupón, los totales
+ y el botón de pagar.
 {% endcomment %}
 {% load tienda_extras %}
 
@@ -47,7 +45,7 @@
     <aside class="caja-formulario caja-lateral resumen-compra">
         <h2>Resumen</h2>
 
-        {# --- Cupón --- #}
+        {# Cupón #}
         {% if carrito.cupon %}
             <div class="cupon-aplicado">
                 <span>Cupón <strong>{{ carrito.cupon.codigo }}</strong> (-{{ carrito.cupon.porcentaje }}%)</span>
@@ -67,7 +65,7 @@
             </form>
         {% endif %}
 
-        {# --- Montos --- #}
+        {# Totales #}
         <dl class="montos">
             <dt>Subtotal ({{ detalles|length }} {{ detalles|length|pluralize:"canción,canciones" }})</dt><dd>{{ carrito.subtotal|pesos }}</dd>
             {% if carrito.descuento %}<dt>Descuento</dt><dd class="descuento">-{{ carrito.descuento|pesos }}</dd>{% endif %}

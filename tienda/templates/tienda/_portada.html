@@ -1,10 +1,6 @@
 {% comment %}
- Portada de una canción (fragmento reutilizable).
- - Si tiene imagen (subida por el admin o URL externa de iTunes), se muestra.
- - Si no, un degradado de color calculado con el id de la canción
-   (widthratio multiplica id x 47) con la inicial del título.
- Necesita en el contexto: cancion.
- loading="lazy": el navegador descarga la imagen solo cuando va a verse.
+ Portada de la canción. Si no tiene imagen muestra un color con la inicial
+ (el color sale del id).
 {% endcomment %}
 {% if cancion.url_portada %}
     <img class="portada" src="{{ cancion.url_portada }}" alt="Portada de {{ cancion.album }}" loading="lazy">

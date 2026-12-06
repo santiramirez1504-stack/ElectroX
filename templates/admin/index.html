@@ -1,11 +1,7 @@
 {% extends "admin/index.html" %}
 {% comment %}
- ElectroX - Portada del ADMIN (templates/admin/index.html)
- Extiende la portada ORIGINAL del admin (Django permite que una plantilla
- extienda a la que está reemplazando) y le agrega arriba:
-   - Indicadores del negocio (con la etiqueta {% resumen_tienda %}).
-   - Accesos rápidos a las tareas más comunes.
- {{ block.super }} pinta después el contenido original (lista de modelos).
+ Inicio del admin: le agrego arriba las cifras de la tienda y accesos
+ rápidos. block.super pone después lo que ya traía Django.
 {% endcomment %}
 {% load tienda_extras %}
 

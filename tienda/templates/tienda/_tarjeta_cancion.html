@@ -1,16 +1,9 @@
 {% comment %}
- Tarjeta de canción (fragmento reutilizable)
- Se incluye desde inicio, explorar, catálogo, artista, favoritos y ficha:
-     {% include 'tienda/_tarjeta_cancion.html' %}
- (el guion bajo al inicio del nombre indica que NO es una página completa).
-
- Necesita en el contexto: cancion, en_carrito, compradas, favoritos.
- Si la canción viene con estadísticas (con_estadisticas) muestra estrellas.
-
- Sobre la portada flotan: el botón ▶ (escuchar la muestra) y el ♥.
+ Tarjeta de una canción, la uso en varias páginas. El _ del nombre es
+ porque no es una página completa.
 {% endcomment %}
 {% load tienda_extras %}
-{# El enlace a la ficha se calcula UNA vez y se reutiliza (rendimiento, prueba CP-020) #}
+{# Calculo el enlace una sola vez (más rápido, CP-020) #}
 {% url 'detalle_cancion' cancion.id as url_ficha %}
 <article class="tarjeta">
     <div class="tarjeta-portada">

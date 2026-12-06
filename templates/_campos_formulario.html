@@ -1,10 +1,6 @@
 {% comment %}
- Fragmento reutilizable: dibuja todos los campos de un formulario de Django
- con su etiqueta, sus errores y su texto de ayuda.
-
- Uso:  {% include '_campos_formulario.html' with form=formulario %}
-
- form.non_field_errors = errores generales (que no son de un campo concreto).
+ Dibuja los campos de un formulario con sus errores y ayuda.
+ Uso: {% include '_campos_formulario.html' with form=formulario %}
 {% endcomment %}
 {% for error in form.non_field_errors %}
     <div class="mensaje mensaje-error">{{ error }}</div>

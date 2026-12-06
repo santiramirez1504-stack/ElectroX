@@ -1,8 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- DETALLE DE UN PEDIDO (vista: pedidos.ver_pedido)
- Solo el dueño del pedido puede verlo (la vista filtra por usuario).
- Si está PAGADO, ofrece ver/descargar la factura.
+ Detalle del pedido. Si está pagado tiene el botón de la factura.
 {% endcomment %}
 {% load tienda_extras %}
 
@@ -17,7 +15,7 @@
 </div>
 
 <div class="resumen">
-    {# pedido.estado = valor guardado (PAGADO); get_estado_display = texto legible (Pagado) #}
+    {# get_estado_display muestra Pagado en vez de PAGADO #}
     <p><span class="estado estado-{{ pedido.estado|lower }}">Estado: {{ pedido.estado }}</span></p>
     <p>Fecha: {{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</p>
     {% if pedido.descuento %}<p>Subtotal: {{ pedido.subtotal|pesos }} &middot; Descuento ({{ pedido.cupon.codigo|default:"cupón" }}): -{{ pedido.descuento|pesos }}</p>{% endif %}

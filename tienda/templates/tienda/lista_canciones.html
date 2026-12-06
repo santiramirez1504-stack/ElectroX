@@ -1,9 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- Pantalla 3 - CATÁLOGO (vista: catalogo.lista_canciones)
- Formulario de filtros (método GET: los filtros quedan en la URL y se
- pueden compartir): texto, género, rango de precio y orden.
- Debajo, las tarjetas y la paginación.
+ Catálogo con filtros (por GET, así quedan en la URL) y paginación.
 {% endcomment %}
 
 {% block titulo %}Catálogo{% endblock %}
@@ -62,7 +59,7 @@
     {% endfor %}
 </div>
 
-{# Paginación: solo aparece si hay más de una página #}
+{# Paginación #}
 {% if pagina.has_other_pages %}
 <nav class="paginacion" aria-label="Paginación">
     {% if pagina.has_previous %}

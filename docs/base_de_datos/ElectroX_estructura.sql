@@ -1,11 +1,9 @@
 -- ElectroX - Estructura de la base de datos (MySQL 8.4)
 -- Proyecto formativo ADSO - Santiago Loaiza Ramirez - Ficha 3235904
 --
--- Script generado con mysqldump a partir de la base de datos real.
--- Las tablas se crean normalmente con las migraciones de Django
--- (py manage.py migrate); este archivo sirve como documentacion y para
--- crear la estructura directamente en MySQL si se necesita.
--- Solo incluye las tablas del negocio y auth_user (usuarios).
+-- Lo saqué con mysqldump. Normalmente las tablas las crea migrate, esto es
+-- para la documentación o para crearlas directo en MySQL.
+-- Tiene las tablas de la tienda y auth_user.
 
 CREATE DATABASE IF NOT EXISTS ElectroX CHARACTER SET utf8mb4;
 USE ElectroX;

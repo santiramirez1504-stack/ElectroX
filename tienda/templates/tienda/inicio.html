@@ -1,12 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- Pantalla 1 - HOME (vista: catalogo.inicio)
-   1. Banner principal con la canción destacada (spotlight): portada grande,
-      botón ▶ y botón de compra.
-   2. Accesos rápidos a las secciones del mapa de navegación.
-   3. Filas de canciones: destacadas, lo nuevo en Techno y novedades.
-      data-lista en cada fila: el reproductor toca la fila completa en orden.
-   4. Géneros y beneficios de la tienda.
+ Inicio: canción destacada, accesos rápidos, filas de canciones y géneros.
 {% endcomment %}
 {% load tienda_extras %}
 
@@ -43,7 +37,7 @@
     {% endif %}
 </section>
 
-{# Accesos rápidos a las 4 secciones del mapa de navegación #}
+{# Accesos rápidos #}
 <section class="accesos">
     <a href="{% url 'explorar' %}" class="acceso"><strong>Explorar</strong><span>Novedades, más vendidas y mejor calificadas</span></a>
     <a href="{% url 'lista_canciones' %}" class="acceso"><strong>Catálogo</strong><span>Busca, filtra y ordena</span></a>

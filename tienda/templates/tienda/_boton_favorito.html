@@ -1,8 +1,5 @@
 {% comment %}
- Botón ♥ de favoritos. Necesita: cancion, favoritos (conjunto de id).
- - Con sesión: formulario POST que agrega o quita (alternar_favorito).
- - Sin sesión: enlace al login.
- aria-pressed indica a los lectores de pantalla si está activo.
+ Botón ♥. Sin sesión lleva al login.
 {% endcomment %}
 {% if user.is_authenticated %}
     <form method="post" action="{% url 'alternar_favorito' cancion.id %}" class="form-favorito">

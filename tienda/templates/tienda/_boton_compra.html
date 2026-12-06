@@ -1,12 +1,6 @@
 {% comment %}
- Botón de compra de una canción (fragmento reutilizable).
- Necesita en el contexto: cancion, en_carrito, compradas.
-
- El botón cambia según el estado:
-   - Ya comprada        -> enlace a Mi biblioteca
-   - Ya en el carrito   -> enlace al carrito
-   - Sin sesión         -> enlace al login (vuelve a esta página al entrar)
-   - Con sesión         -> formulario POST que agrega al carrito
+ Botón de compra. Cambia si ya la compró, si ya está en el carrito o si
+ no ha iniciado sesión.
 {% endcomment %}
 {% if cancion.id in compradas %}
     <a href="{% url 'biblioteca' %}" class="boton boton-exito boton-bloque">&#10003; Comprada</a>
@@ -17,7 +11,7 @@
 {% else %}
     <form method="post" action="{% url 'crear_pedido' cancion.id %}">
         {% csrf_token %}
-        {# 'next' devuelve al usuario a la misma página después de agregar #}
+        {# next para volver a la misma página #}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button type="submit" class="boton boton-bloque">Agregar al carrito</button>
     </form>

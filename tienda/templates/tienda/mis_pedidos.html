@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- MIS PEDIDOS (vista: mis_pedidos)
- Historial de compras del usuario.
+ Historial de pedidos.
 {% endcomment %}
 {% load tienda_extras %}
 
@@ -18,7 +17,7 @@
         {% for pedido in pedidos %}
         <tr>
             <td>#{{ pedido.id }}</td>
-            {# date: formato de fecha -> 20/11/2026 14:30 #}
+            {# fecha como 20/11/2026 14:30 #}
             <td>{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</td>
             <td>{{ pedido.num_canciones }}</td>
             <td><span class="estado estado-{{ pedido.estado|lower }}">{{ pedido.get_estado_display }}</span></td>

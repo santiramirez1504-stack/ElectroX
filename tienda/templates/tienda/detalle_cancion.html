@@ -1,10 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- FICHA DE CANCIÓN (vista: catalogo.detalle_cancion, ruta /cancion/<id>/)
-   - Portada grande con botón ▶ (muestra, o canción completa si ya es tuya).
-   - Datos, calificación promedio, precio, comprar y favorito.
-   - Reseñas: lista + formulario (solo si compraste la canción).
-   - Canciones relacionadas.
+ Ficha de la canción: datos, compra, reseñas y canciones relacionadas.
 {% endcomment %}
 {% load tienda_extras %}
 
@@ -73,7 +69,7 @@
         <form method="post" action="{% url 'guardar_resena' cancion.id %}" class="caja-formulario caja-resena formulario">
             {% csrf_token %}
             <h3>{% if mi_resena %}Edita tu reseña{% else %}Califica esta canción{% endif %}</h3>
-            {# Estrellas: radios ordenados 5..1; el CSS los muestra de derecha a izquierda #}
+            {# Las estrellas van de 5 a 1 y el CSS las voltea #}
             <fieldset class="selector-estrellas">
                 <legend>Tu calificación</legend>
                 {% for opcion in formulario_resena.calificacion %}
@@ -121,7 +117,7 @@
 <section>
     <h2>También te puede gustar</h2>
     <div class="grilla" data-lista>
-        {# with cambia el nombre de la variable para reutilizar la tarjeta #}
+        {# with para poder usar la misma tarjeta #}
         {% for relacionada in relacionadas %}
             {% with cancion=relacionada %}{% include 'tienda/_tarjeta_cancion.html' %}{% endwith %}
         {% endfor %}

@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- Pantalla 2 - EXPLORAR MÚSICA (vista: catalogo.explorar)
- Recomendaciones: géneros, más vendidas, mejor calificadas y novedades.
+ Explorar: géneros, más vendidas, mejor calificadas y novedades.
 {% endcomment %}
 
 {% block titulo %}Explorar música{% endblock %}
@@ -13,7 +12,7 @@
     <h2>Géneros</h2>
     <div class="chips">
         {% for g in generos %}
-            {# Enlaza al catálogo filtrado: /catalogo/?genero=House #}
+            {# Lleva al catálogo filtrado por el género #}
             <a class="chip" href="{% url 'lista_canciones' %}?genero={{ g.genero|urlencode }}">{{ g.genero }} <span>{{ g.total }}</span></a>
         {% empty %}
             <p class="vacio">Aún no hay géneros.</p>

@@ -1,8 +1,5 @@
 {% comment %}
- Página de error 500 (error interno del servidor). Se usa cuando DEBUG=False
- y algo falla en el código. NO extiende base.html a propósito: si el error
- viene de la base de datos o del menú, esta página debe poder mostrarse igual,
- así que es HTML simple sin consultas ni variables.
+ Página 500. No usa base.html para que se vea aunque falle la base de datos.
 {% endcomment %}
 <!DOCTYPE html>
 <html lang="es">

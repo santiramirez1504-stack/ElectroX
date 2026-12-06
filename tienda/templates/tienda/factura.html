@@ -1,11 +1,6 @@
 {% comment %}
- FACTURA / COMPROBANTE DE COMPRA (vista: pedidos.factura)
- Página independiente (no extiende base.html) con fondo blanco, pensada
- para IMPRIMIR. El botón llama a window.print(), que abre el diálogo de
- impresión del navegador; ahí se puede elegir "Guardar como PDF".
-
- @media print: reglas CSS que solo se aplican al imprimir (ocultan los
- botones y ajustan márgenes).
+ Factura. No usa base.html porque es para imprimir o guardar en PDF.
+ @media print esconde los botones al imprimir.
 {% endcomment %}
 {% load static tienda_extras %}
 <!DOCTYPE html>

@@ -1,8 +1,6 @@
 {% comment %}
- Botón ▶ que reproduce un audio en el reproductor global (ver static/js/electrox.js).
- Uso:  {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra %}
- Variables: cancion (obligatoria), audio (URL a reproducir), clase (opcional, CSS extra).
- Si no hay audio, no se dibuja nada.
+ Botón ▶ para el reproductor. Si no hay audio no sale.
+ Uso: {% include 'tienda/_boton_play.html' with audio=cancion.url_muestra %}
 {% endcomment %}
 {% if audio %}
 <button type="button" class="boton-play {{ clase }}"

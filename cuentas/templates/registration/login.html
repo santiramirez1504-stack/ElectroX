@@ -1,9 +1,6 @@
 {% extends 'base.html' %}
 {% comment %}
- INICIAR SESIÓN (vista LoginView de Django, ruta /accounts/login/)
- LoginView entrega en el contexto:
-   form -> formulario con los campos username y password
-   next -> página a la que volver después de entrar (si venía de una página protegida)
+ Login (vista de Django). next es la página a la que vuelve después de entrar.
 {% endcomment %}
 
 {% block titulo %}Iniciar sesión{% endblock %}
@@ -12,7 +9,7 @@
 <section class="caja-formulario">
     <h1>Iniciar sesión</h1>
 
-    {# Errores que no son de un campo concreto: "usuario o contraseña incorrectos" #}
+    {# Error de usuario o contraseña incorrectos #}
     {% if form.non_field_errors %}
         <div class="mensaje mensaje-error">Usuario o contraseña incorrectos. Inténtalo de nuevo.</div>
     {% endif %}
